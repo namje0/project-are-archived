@@ -1,71 +1,180 @@
 {
-  "name": "project-are",
+  "name": "ProjectAnatta",
   "tree": {
     "$className": "DataModel",
+    
+    "Workspace": {
+      "$className": "Workspace",
+      "$ignoreUnknownInstances": true,
+      "GameInfo": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Enemies": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true,
+          "EnemyHitboxes": {
+            "$className": "Folder",
+            "$ignoreUnknownInstances": true
+          }
+        },
+        "PartyMembers": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true
+        },
+        "PlayerInteractable": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true
+        },
+        "Effects": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true,
+          "Enemy": {
+            "$className": "Folder",
+            "$ignoreUnknownInstances": true
+          },
+          "Player": {
+            "$className": "Folder",
+            "$ignoreUnknownInstances": true
+          },
+          "World": {
+            "$className": "Folder",
+            "$ignoreUnknownInstances": true
+          }
+        }
+      },
+      "Map": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true
+      }
+    },
 
     "ReplicatedStorage": {
-      "Common": {
-        "$path": "src/shared"
+      "$className": "ReplicatedStorage",
+      "$ignoreUnknownInstances": true,
+      "Client": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Systems": {
+          "$path": "src/client/systems"
+        },
+        "Modules": {
+          "$path": "src/client/modules"
+        }
+      },
+      "Shared": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Network": {
+          "$path": "src/shared/network"
+        },
+        "Modules": {
+          "$path": "src/shared/modules"
+        },
+        "Systems": {
+          "$path": "src/shared/systems"
+        },
+        "CTS": {
+          "$path": "src/shared/cts.luau"
+        },
+        "Types": {
+          "$path": "src/shared/types.luau"
+        },
+        "Keybinds": {
+          "$path": "src/shared/keybinds.luau"
+        },
+        "Packages": {
+          "$path": "Packages"
+        },
+        "GameStorage": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true,
+          "CharacterStorage": {
+            "$className": "Folder",
+            "$ignoreUnknownInstances": true
+          },
+          "EnemyStorage": {
+            "$className": "Folder",
+            "$ignoreUnknownInstances": true,
+            "EnemyHitboxes": {
+              "$className": "Folder",
+              "$ignoreUnknownInstances": true
+            }
+          }
+        },
+        "Assets": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true
+        }
       }
     },
 
     "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$ignoreUnknownInstances": true,
       "Server": {
-        "$path": "src/server"
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Runtime": {
+          "$path": "src/server/runtime.server.lua"
+        },
+        "AmbientTemp": {
+          "$path": "src/server/ambient.server.lua"
+        },
+        "Systems": {
+          "$path": "src/server/systems"
+        },
+        "Modules": {
+          "$path": "src/server/modules"
+        },
+        "ServerPackages": {
+          "$path": "ServerPackages"
+        }
+      }
+    },
+
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "$ignoreUnknownInstances": true,
+      "Source": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "Assets": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true
+        }
       }
     },
 
     "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$properties" : {
+        "LoadCharacterAppearance" : false,
+        "UserEmotesEnabled" : false,
+        "EnableMouseLockOption" : false
+      },
       "StarterPlayerScripts": {
-        "Client": {
-          "$path": "src/client"
+        "$className": "StarterPlayerScripts",
+        "$ignoreUnknownInstances": true,
+        "Runtime": {
+          "$path": "src/runtime.client.lua"
         }
-      }
+      },
+      "$ignoreUnknownInstances": true
     },
 
-    "Workspace": {
-      "$properties": {
-        "FilteringEnabled": true
+    "Players": {
+      "$className": "Players",
+      "$properties" : {
+        "CharacterAutoLoads" : false
       },
-      "Baseplate": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Color": [
-            0.38823,
-            0.37254,
-            0.38823
-          ],
-          "Locked": true,
-          "Position": [
-            0,
-            -10,
-            0
-          ],
-          "Size": [
-            512,
-            20,
-            512
-          ]
-        }
-      }
+      "$ignoreUnknownInstances": true
     },
-    "Lighting": {
-      "$properties": {
-        "Ambient": [
-          0,
-          0,
-          0
-        ],
-        "Brightness": 2,
-        "GlobalShadows": true,
-        "Outlines": false,
-        "Technology": "Voxel"
-      }
-    },
-    "SoundService": {
-      "$properties": {
-        "RespectFilteringEnabled": true
+
+    "CollectionService": {
+      "$className": "CollectionService",
+      "$ignoreUnknownInstances": true,
+      "$properties" : {
+        "ExplicitExample": {"Tags": ["EnemyCharacter","PlayerCharacter","PlayerInteractable","CameraIgnore"]}
       }
     }
   }

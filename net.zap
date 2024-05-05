@@ -7,3 +7,46 @@ event player_loaded = {
 	type: Reliable,
 	call: SingleAsync,
 }
+
+event start_world_on_client = {
+	from: Server,
+	type: Reliable,
+	call: SingleAsync,
+}
+
+event create_player_on_client = {
+	from: Server,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+		id: unknown
+	}
+}
+
+event create_character_on_client = {
+	from: Server,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+		id: unknown
+	}
+}--network replication
+event player_replication = {
+	from: Server,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        payload: unknown 
+    },
+}
+
+event character_replication = {
+	from: Server,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        payload: unknown 
+    },
+}
+
+
