@@ -30,6 +30,7 @@ local function start(containers: TYPES.SystemContainer)
 	--local systemsToRun: { callback: () -> (), type: "stateful" | "stateless" } = {}
 
 	local function loop(systems: { TYPES.System | TYPES.StatefulSystem }, world: ECR.Registry, dt: number)
+		--fix system
 		for _, system in systems do
 			if system["type"] == "stateful" then
 				system["callback"](dt)

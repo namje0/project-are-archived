@@ -2,10 +2,12 @@
 *.rbxlx
 *.rbxmx
 **/*.rbx[lm]*
-Packages/
-ServerPackages/
-globalTypes.d.luau
+
+/Packages/
+/ServerPackages/
+
+/globalTypes.d.luau
 
 assets/maps/**
-**/sourcemap.json
+/sourcemap.json
 dist/
