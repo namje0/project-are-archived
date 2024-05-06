@@ -8,6 +8,7 @@ return ecr.name({
 	--player
 	PlayerCharacter = ecr.component() :: number, 
 	MovementInput = ecr.component() :: Vector3,
+	
 	--camera
 	CameraTarget = ecr.component() :: Instance,
 

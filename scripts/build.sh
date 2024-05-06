@@ -2,6 +2,11 @@
 
 set -e
 
-#install packages and stuff later
+# install packages if they're not installed.
+if [ ! -d "Packages" ]; then
+    sh scripts/install-packages.sh
+fi
 
-rojo build default.project.json -o game.rbxl
+rojo sourcemap default.project.json -o sourcemap.json
+ROBLOX_DEV=false darklua process --config .darklua.json src/ dist/
+rojo build build.project.json -o game.rbxl

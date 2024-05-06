@@ -2,5 +2,17 @@
     "[lua]": {
         "editor.defaultFormatter": "JohnnyMorganz.stylua",
         "editor.formatOnSave": true
+    },
+    "luau-lsp.completion.imports.enabled": true,
+    "luau-lsp.completion.imports.suggestServices": true,
+    "luau-lsp.completion.imports.suggestRequires": false,
+    "luau-lsp.require.mode": "relativeToFile",
+    "luau-lsp.require.directoryAliases": {
+        "@packages": "./Packages/",
+        "@server_packages": "./ServerPackages/",
+        "@client": "./src/client/",
+        "@shared": "./src/shared/",
+        "@server": "./src/server/",
+        "@remotes": "./src/shared/network"
     }
 }

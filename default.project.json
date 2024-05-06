@@ -1,5 +1,5 @@
 {
-  "name": "ProjectAnatta",
+  "name": "ProjectARE",
   "tree": {
     "$className": "DataModel",
     
@@ -115,10 +115,10 @@
         "$className": "Folder",
         "$ignoreUnknownInstances": true,
         "Runtime": {
-          "$path": "src/server/runtime.server.lua"
+          "$path": "src/server/runtime.server.luau"
         },
         "AmbientTemp": {
-          "$path": "src/server/ambient.server.lua"
+          "$path": "src/server/ambient.server.luau"
         },
         "Systems": {
           "$path": "src/server/systems"
@@ -140,7 +140,10 @@
         "$ignoreUnknownInstances": true,
         "Assets": {
           "$className": "Folder",
-          "$ignoreUnknownInstances": true
+          "$ignoreUnknownInstances": true,
+          "Maps": {
+            "$path": "assets/maps"
+          } 
         }
       }
     },
@@ -156,7 +159,7 @@
         "$className": "StarterPlayerScripts",
         "$ignoreUnknownInstances": true,
         "Runtime": {
-          "$path": "src/runtime.client.lua"
+          "$path": "src/runtime.client.luau"
         }
       },
       "$ignoreUnknownInstances": true

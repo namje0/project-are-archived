@@ -1,1 +1,2 @@
-std = "roblox"
+std = "selene_def"
+exclude = ["globalTypes.d.lua"]

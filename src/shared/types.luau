@@ -1,8 +1,5 @@
 --!strict
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SHARED = ReplicatedStorage.Shared
-local PACKAGES = SHARED.Packages
-local ECR = require(PACKAGES.ecr)
+local ECR = require("@packages/ecr")
 
 export type SystemContainer = { system: any, event: "renderstepped" | "stepped" | "heartbeat", priority: number? }
 export type System = (ECR.Registry, number) -> ()

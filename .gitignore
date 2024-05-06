@@ -1,6 +1,11 @@
-# Project place file
-/project-are.rbxlx
+*.rbxl
+*.rbxlx
+*.rbxmx
+**/*.rbx[lm]*
+Packages/
+ServerPackages/
+globalTypes.d.luau
 
-# Roblox Studio lock files
-/*.rbxlx.lock
-/*.rbxl.lock
+assets/maps/**
+**/sourcemap.json
+dist/
