@@ -1,5 +1,5 @@
 {
-  "name": "ProjectARE",
+  "name": "project-are",
   "tree": {
     "$className": "DataModel",
     
@@ -79,6 +79,9 @@
         "Types": {
           "$path": "src/shared/types.luau"
         },
+        "Enums": {
+          "$path": "src/shared/enums.luau"
+        },
         "Keybinds": {
           "$path": "src/shared/keybinds.luau"
         },
@@ -103,7 +106,13 @@
         },
         "Assets": {
           "$className": "Folder",
-          "$ignoreUnknownInstances": true
+          "$ignoreUnknownInstances": true,
+          "Player": {
+            "$path": "assets/player"
+          },
+          "PlayerModels": {
+            "$path": "assets/player-models"
+          } 
         }
       }
     },
@@ -171,14 +180,6 @@
         "CharacterAutoLoads" : false
       },
       "$ignoreUnknownInstances": true
-    },
-
-    "CollectionService": {
-      "$className": "CollectionService",
-      "$ignoreUnknownInstances": true,
-      "$properties" : {
-        "ExplicitExample": {"Tags": ["EnemyCharacter","PlayerCharacter","PlayerInteractable","CameraIgnore"]}
-      }
     }
   }
 }

@@ -14,10 +14,13 @@ local REMOTES = require("@remotes/Server")
 -- functions
 local PlayerService = {}
 
+local test: { number } = {}
+
 --if we want open-world gameplay dont make this local
 local function init_player(player: Player, world: ECR.Registry)
 	print("setting up entities and party for " .. player.Name)
-	--find the players party in data here; use a testing party for now
+	--find the players player_model in data here; use 'Default' for now
+	local player_model = "Default"
 	local player_entity = world:create()
 	world:add(player_entity, CTS.Player)
 
@@ -26,14 +29,16 @@ local function init_player(player: Player, world: ECR.Registry)
 	local character = world:create()
 	world:add(character, CTS.Character)
 	world:set(character, CTS.Owner, player)
+	world:set(character, CTS.ModelType, player_model)
 	world:set(player_entity, CTS.PlayerCharacter, character)
 	REMOTES.create_player_on_client.fire(player, { id = player_entity })
-	REMOTES.create_character_on_client.fire(player, { id = character })
+	REMOTES.create_character_on_client.fire_all({ id = character })
+	table.insert(test, player_entity)
 end
 
 local function deploy_player(player: Player, world: ECR.Registry)
 	local player_entity = player:GetAttribute("id")
-	local character_entity = world:try_get(player_entity, CTS.PlayerCharacter)
+	local character_entity = world:try_get(player_entity, CTS.PlayerCharacter) :: number
 	world:add(character_entity, CTS.Active)
 end
 
@@ -45,15 +50,9 @@ end
 
 function PlayerService:deploy_players(world: ECR.Registry)
 	for _, player in Players:GetPlayers() do
+		print(test)
 		deploy_player(player, world)
 	end
-end
-
---testing, remove after
-if true then
-	print("yeah")
-else
-	print("no")
 end
 
 return PlayerService

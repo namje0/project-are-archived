@@ -6,11 +6,12 @@ local ecr = require(PACKAGES.ecr)
 
 return ecr.name({
 	--player
-	PlayerCharacter = ecr.component() :: number, 
-	MovementInput = ecr.component() :: Vector3,
-	
+	PlayerCharacter = ecr.component() :: number,
+	PlayerInput = ecr.component() :: string,
+
 	--camera
 	CameraTarget = ecr.component() :: Instance,
+	ThirdPerson = ecr.tag(),
 
 	--group?
 	Player = ecr.tag(),
@@ -21,6 +22,7 @@ return ecr.name({
 
 	--character
 	Owner = ecr.component() :: Player,
+	ModelType = ecr.component() :: string,
 	Active = ecr.tag(),
 
 	--player statuses
@@ -30,5 +32,5 @@ return ecr.name({
 
 	Health = ecr.component() :: number,
 
-	Model = ecr.component() :: Instance,
+	Model = ecr.component() :: Model,
 })

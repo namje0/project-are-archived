@@ -1,13 +1,13 @@
 --!strict
 -- services
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- constants
 local SHARED = ReplicatedStorage.Shared
 local PACKAGES = SHARED.Packages
-local ECR = require(PACKAGES.ecr)
 local CTS = require(SHARED.CTS)
+local ECR = require(PACKAGES.ecr)
 local REMOTES = require(ReplicatedStorage.Shared.Network.Client)
 local PLAYER = Players.LocalPlayer
 local TYPES = require(SHARED.Types)
@@ -21,11 +21,10 @@ end)
 
 return function(world: ECR.Registry)
 	for packet in create_player:iter() do
-		local id = packet.id
-
+		local id: any = packet.id
 		if world:contains(id) then
 			warn("the player entity for " .. PLAYER.Name .. " already exists, that shouldnt happen!")
-			continue
+			return
 		end
 
 		print("the player entity for " .. PLAYER.Name .. " has been created")

@@ -1,1 +1,1 @@
-local blah
+return nil

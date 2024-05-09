@@ -1,8 +1,11 @@
 --!strict
+
+--TODO: The typing on this needs to seriously be fixed.
+
 -- services
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- constants
 local SHARED = ReplicatedStorage.Shared
@@ -10,26 +13,23 @@ local PACKAGES = SHARED.Packages
 local ECR = require(PACKAGES.ecr)
 local TYPES = require(SHARED.Types)
 
---system format:
 --[[
-local system_test = { system = SYSTEMS.Player:GetChildren(), event = "renderstepped", priority = Enum.RenderPriority.Camera.Value }
-
-local systems_to_run = { 
-	renderstepped = { systems = {}, priority = 1 },
-}
+	keep this CTS require here or ECR will error with "cannot use component __, component must be created before registry creation"
 ]]
+local CTS = require(SHARED.CTS)
 
 local systems_to_run = {
 	["stepped"] = {},
 	["renderstepped"] = {},
 	["heartbeat"] = {},
 }
-local function start(containers: TYPES.SystemContainer)
-	local registry = ECR.registry()
+
+local function start(containers: { TYPES.SystemContainer })
+	local registry = ECR.registry() :: ECR.Registry
 	--TODO: Fix this so it can work with --!strict.
 	--local systemsToRun: { callback: () -> (), type: "stateful" | "stateless" } = {}
-
-	local function loop(systems: { TYPES.System | TYPES.StatefulSystem }, world: ECR.Registry, dt: number)
+	--local function loop(systems: { TYPES.System | TYPES.StatefulSystem }, world: ECR.Registry, dt: number)
+	local function loop(systems: any, world: ECR.Registry, dt: number)
 		--fix system
 		for _, system in systems do
 			if system["type"] == "stateful" then
@@ -52,13 +52,25 @@ local function start(containers: TYPES.SystemContainer)
 	for _, container in containers do
 		local event = container["event"]
 		local systems = container["system"]
-		for _, v in systems do
+		for _, v: TYPES.System in systems do
 			local system = require(v)
 			local stateful_system = system(registry, 0)
-			if stateful_system then
-				table.insert(systems_to_run[event], { callback = stateful_system, type = "stateful" })
+			if event == "renderstepped" then
+				local priority = container["priority"]
+				if stateful_system then
+					table.insert(
+						systems_to_run[event],
+						{ callback = stateful_system, type = "stateful", priority = priority }
+					)
+				else
+					table.insert(systems_to_run[event], { callback = system, type = "stateless", priority = priority })
+				end
 			else
-				table.insert(systems_to_run[event], { callback = system, type = "stateless" })
+				if stateful_system then
+					table.insert(systems_to_run[event], { callback = stateful_system, type = "stateful" })
+				else
+					table.insert(systems_to_run[event], { callback = system, type = "stateless" })
+				end
 			end
 		end
 	end
@@ -68,11 +80,21 @@ local function start(containers: TYPES.SystemContainer)
 			loop(systems_to_run["stepped"], registry, dt)
 		end)
 	end
-	--TODO: this works for now, but in the future we'll probably want to use BindToRenderstep so that input and camera are on the correct priority.
+
 	if next(systems_to_run["renderstepped"]) then
-		RunService.RenderStepped:Connect(function(dt)
+		--[[RunService.RenderStepped:Connect(function(dt)
 			loop(systems_to_run["renderstepped"], registry, dt)
-		end)
+		end)]]
+		for _, system in systems_to_run["renderstepped"] do
+			print(system)
+			RunService:BindToRenderStep("system", system.priority, function(dt: number)
+				if system["type"] == "stateful" then
+					system["callback"](dt)
+				else
+					system["callback"](registry, dt)
+				end
+			end)
+		end
 	end
 	if next(systems_to_run["heartbeat"]) then
 		RunService.Heartbeat:Connect(function(dt)

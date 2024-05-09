@@ -7,11 +7,11 @@ local Player = game:GetService("Players").LocalPlayer
 -- constants
 local SHARED = ReplicatedStorage.Shared
 local PACKAGES = SHARED.Packages
-local ECR = require(PACKAGES.ecr)
-local TYPES = require(SHARED.Types)
 local CTS = require(SHARED.CTS)
+local ECR = require(PACKAGES.ecr)
 local KEYBINDS = require(SHARED.Keybinds)
 local REMOTES = require(ReplicatedStorage.Shared.Network.Client)
+local TYPES = require(SHARED.Types)
 local CAMERA = workspace.CurrentCamera
 
 --variables
@@ -22,8 +22,10 @@ UserInputService.MouseIconEnabled = false
 
 local movement_input = Vector3.new()
 
-local function parse_key(key: string, world: ECR.Registry, dt: number, release: boolean)
-	if key:match("move_") then
+local function parse_key(key: string, world: ECR.Registry, _dt: number, release: boolean)
+	local player_entity = Player:GetAttribute("id")
+	world:set(player_entity, CTS.PlayerInput, release and "-" .. key or "+" .. key)
+	--[[if key:match("move_") then
 		--local old_input = movement_input
 		if key:match("forward") then
 			movement_input += Vector3.new(0, 0, (release and 1 or -1))
@@ -38,22 +40,12 @@ local function parse_key(key: string, world: ECR.Registry, dt: number, release: 
 			movement_input += Vector3.new((release and -1 or 1), 0, 0)
 		end
 
-		local player_ent = Player:GetAttribute("id")
-		local active_char = world:try_get(player_ent, CTS.ActiveCharacter)
-		local active_char_id = active_char["entity_id"]
-		world:set(active_char_id, CTS.MovementInput, movement_input)
-
-		--[[local model = world:try_get(active_char_id, CTS.Model)
-		local controller_manager = model.ControllerManager
-
-		local dir = CAMERA.CFrame:VectorToWorldSpace(movement_input)
-		dir = Vector3.new(dir.X, 0, dir.Z)
-
-		controller_manager.MovingDirection = dir
-		controller_manager.FacingDirection = dir --temporary]]
+		--local character = world:try_get(player_ent, CTS.PlayerCharacter)
+		world:set(player_ent, CTS.PlayerInput, movement_input)
 	elseif key == "jump" and not release then
 		print("jump")
-	elseif key == "debug_mode" and not release then
+	else]]
+	if key == "debug_mode" and not release then
 		--[[TODO: F4 enables debug mode.
 			debug lets you see details like poise, hitboxes, etc. 
 

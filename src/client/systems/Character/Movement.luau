@@ -1,56 +1,94 @@
 --!strict
 -- services
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local CollectionService = game:GetService("CollectionService")
-local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 
 -- constants
 local CAMERA = workspace.CurrentCamera
-local SHARED = ReplicatedStorage.Shared
-local PACKAGES = SHARED.Packages
-local ECR = require(PACKAGES.ecr)
-local TYPES = require(SHARED.Types)
-local CTS = require(SHARED.CTS)
-
+local CTS = require("@shared/cts")
+local ECR = require("@packages/ecr")
+local TYPES = require("@shared/types")
 local PLAYER = Players.LocalPlayer
---variables
-local camera_target_queue = ECR.queue()
+-- variables
+local character: number
+local model: Model
+local root_part: BasePart
+
+local controller_manager: ControllerManager
+
+local rotation = Vector3.new()
+local movement_input = Vector3.new()
+
+local input_queue = ECR.queue()
 
 CAMERA.CameraType = Enum.CameraType.Scriptable
 
--- functions
-
-local active_character: number
-local model: Instance
-local controller_manager: ControllerManager
-
-local function swap_active_character(world, entity, new_character)
+local function add_character(world: ECR.Registry, entity: ECR.entity)
 	local player_entity_id = PLAYER:GetAttribute("id")
-	if tonumber(entity) == player_entity_id then
-		print("swapped active character for movement")
-		active_character = new_character["entity_id"]
-		model = world:try_get(active_character, CTS.Model)
-		controller_manager = model.ControllerManager
+	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
+	warn("swap to camera?")
+	if tonumber(entity) == player_character then
+		print("set character for movement")
+		character = entity
+		model = world:try_get(character, CTS.Model) :: Model
+		root_part = model.PrimaryPart :: BasePart
+		if model then
+			controller_manager = model:FindFirstChild("ControllerManager") :: ControllerManager
+		end
 	end
 end
 
 return function(world: ECR.Registry)
-	world:on_change(CTS.ActiveCharacter):connect(function(entity, new_character)
+	--[[world:on_change(CTS.Active):connect(function(entity, new_character)
 		swap_active_character(world, entity, new_character)
+	end)]]
+	world:on_add(CTS.Active):connect(function(entity, _)
+		add_character(world, entity)
 	end)
-	world:on_add(CTS.ActiveCharacter):connect(function(entity, new_character)
-		swap_active_character(world, entity, new_character)
+	world:on_add(CTS.PlayerInput):connect(function(_, input: string)
+		input_queue:add(input)
+	end)
+	world:on_change(CTS.PlayerInput):connect(function(_, input: string)
+		input_queue:add(input)
 	end)
 	return function(dt: number)
-		if active_character then
-			local movement_input = world:try_get(active_character, CTS.MovementInput)
-			if movement_input then
-				local dir = CAMERA.CFrame:VectorToWorldSpace(movement_input)
-				dir = Vector3.new(dir.X, 0, dir.Z)
-				controller_manager.MovingDirection = dir
-				controller_manager.FacingDirection = dir
+		if character then
+			for key in input_queue:iter() do
+				print(key)
+				if key:match("move_") then
+					local release = key:match("-") and true or false
+					if key:match("forward") then
+						movement_input += Vector3.new(0, 0, (release and 1 or -1))
+					end
+					if key:match("back") then
+						movement_input += Vector3.new(0, 0, (release and -1 or 1))
+					end
+					if key:match("left") then
+						movement_input += Vector3.new((release and 1 or -1), 0, 0)
+					end
+					if key:match("right") then
+						movement_input += Vector3.new((release and -1 or 1), 0, 0)
+					end
+				elseif key:match("+jump") then
+					root_part:ApplyImpulse(Vector3.new(0, 50 * root_part.Mass, 0))
+				end
 			end
+
+			if movement_input then
+				local movement = movement_input
+				local dir = CAMERA.CFrame:VectorToWorldSpace(movement)
+				dir = Vector3.new(dir.X, 0, dir.Z)
+				if dir.Magnitude > 0 then
+					dir = dir.Unit
+				end
+				controller_manager.MovingDirection = dir
+			end
+			--body rotation
+			local lerp = math.min(dt * 20, 1)
+
+			local lookVector = CAMERA.CFrame.lookVector
+			rotation = rotation:Lerp(Vector3.new(lookVector.X, 0, lookVector.Z), lerp)
+			--rotation = Vector3.new(lookVector.X, 0, lookVector.Z)
+			controller_manager.FacingDirection = rotation
 		end
 	end
 end :: TYPES.StatefulSystem

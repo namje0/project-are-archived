@@ -8,10 +8,9 @@ local ServerStorage = game:GetService("ServerStorage")
 -- constants
 local SYSTEMS = ServerScriptService.Server.Systems
 local PLAYER_SERVICE = require("@server/modules/Game/PlayerService")
-
 local REMOTES = require("@remotes/Server")
 local START = require("@shared/modules/StartWorld")
-
+local TYPES = require("@shared/types")
 local ASSETS = ServerStorage.Source:WaitForChild("Assets")
 local MAP_STORAGE = ASSETS:WaitForChild("Maps")
 
@@ -49,10 +48,11 @@ end
 function GameService:start_game()
 	print("Game Manager: Start game")
 	--create the world here
-	world = START({
+	local systems_to_run: { TYPES.SystemContainer } = {
 		{ system = SYSTEMS.Network:GetChildren(), event = "stepped" },
 		{ system = SYSTEMS.Character:GetChildren(), event = "stepped" },
-	})
+	}
+	world = START(systems_to_run)
 
 	REMOTES.start_world_on_client.fire_all()
 

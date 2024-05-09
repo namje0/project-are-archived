@@ -8,5 +8,5 @@ if [ ! -d "Packages" ]; then
 fi
 
 rojo serve build.project.json \
-    & rojo sourcemap default.project.json -o sourcemap.json --watch \
+    & rojo sourcemap default.project.json -o sourcemap.json --include-non-scripts \
     & ROBLOX_DEV=true darklua process --config .darklua.json --watch src/ dist/

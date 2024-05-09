@@ -14,6 +14,8 @@ local TYPES = require(SHARED.Types)
 local CHAR_COMPONENTS = {
 	"Model",
 	"Owner",
+	"Active",
+	"ModelType",
 }
 
 --variables

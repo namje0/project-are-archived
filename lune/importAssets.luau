@@ -4,12 +4,17 @@ local fs = require("@lune/fs")
 local remodel = require("./remodel")
 
 local GAME = remodel.readPlaceAsset("17371965261")
-local ASSETS = GAME.ServerStorage.assets
+local ASSETS = GAME.ReplicatedStorage.assets
 local MAPS = ASSETS.maps
+local PLAYER = ASSETS.player
 local PLAYER_MODELS = ASSETS.player_models
 local ENEMIES = ASSETS.enemies
 
 --import maps
+for _, asset in ipairs(PLAYER:GetChildren()) do
+	remodel.writeModelFile("assets/player/" .. asset.Name .. ".rbxmx", asset)
+end
+
 for _, model in ipairs(MAPS:GetChildren()) do
 	remodel.writeModelFile("assets/maps/" .. model.Name .. ".rbxmx", model)
 end
@@ -23,10 +28,10 @@ for _, char in ipairs(PLAYER_MODELS:GetChildren()) do
 	end
 	local character = char:FindFirstChild("Model").Character
 	local root_part = char:FindFirstChild("Model").RootPart
-	fs.writeDir("assets/characters/" .. char.Name .. "/Model")
-	remodel.writeModelFile("assets/characters/" .. char.Name .. "/Model/Character.rbxmx", character)
-	remodel.writeModelFile("assets/characters/" .. char.Name .. "/Model/RootPart.rbxmx", root_part)
+	fs.writeDir("assets/player-models/" .. char.Name .. "/Model")
+	remodel.writeModelFile("assets/player-models/" .. char.Name .. "/Model/Character.rbxmx", character)
+	remodel.writeModelFile("assets/player-models/" .. char.Name .. "/Model/RootPart.rbxmx", root_part)
 end
 
 print("importing assets finished")
---lune run Remodel/importFromWarehouse
+--lune run lune/importAssets

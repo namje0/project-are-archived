@@ -1,12 +1,14 @@
 {
-    "[lua]": {
-        "editor.defaultFormatter": "JohnnyMorganz.stylua",
-        "editor.formatOnSave": true
-    },
+    "editor.defaultFormatter": "JohnnyMorganz.stylua",
+    "editor.formatOnSave": true,
     "luau-lsp.completion.imports.enabled": true,
     "luau-lsp.completion.imports.suggestServices": true,
     "luau-lsp.completion.imports.suggestRequires": false,
     "luau-lsp.require.mode": "relativeToFile",
+    "luau-lsp.sourcemap.enabled": true,
+    "luau-lsp.sourcemap.autogenerate": false,
+    "luau-lsp.sourcemap.rojoProjectFile": "default.project.json",
+    "luau-lsp.sourcemap.includeNonScripts": true,
     "luau-lsp.require.directoryAliases": {
         "@packages": "./Packages/",
         "@server_packages": "./ServerPackages/",
