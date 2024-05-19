@@ -32,6 +32,9 @@ return function(world: ECR.Registry)
 			local owner = world:try_get(entity_id, CTS.Owner)
 			local isOwner: boolean = owner == PLAYER
 
+			if isOwner then
+				continue
+			end
 			local model_type = world:try_get(entity_id, CTS.ModelType)
 			local player_model_folder = PLAYER_MODELS:FindFirstChild(model_type)
 			local character_model = player_model_folder.Model.Character:Clone()

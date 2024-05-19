@@ -152,7 +152,7 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-local events = table.create(6)
+local events = table.create(7)
 reliable.OnServerEvent:Connect(function(player, buff, inst)
 	incoming_buff = buff
 	incoming_inst = inst
@@ -165,6 +165,18 @@ reliable.OnServerEvent:Connect(function(player, buff, inst)
 			local value
 			if events[1] then
 				task.spawn(events[1], player, value)
+			end
+		elseif id == 7 then
+			local value
+			value = {}
+			if buffer.readu8(incoming_buff, read(1)) == 1 then
+				incoming_ipos = incoming_ipos + 1
+				value.payload = incoming_inst[incoming_ipos]
+			else
+				value.payload = nil
+			end
+			if events[7] then
+				task.spawn(events[7], player, value)
 			end
 		else
 			error("Unknown event id")
@@ -222,12 +234,9 @@ return {
 		end,
 	},
 	create_player_on_client = {
-		fire = function(
-			player: Player,
-			value: {
-				id: unknown?,
-			}
-		)
+		fire = function(player: Player, value: ({
+			id: ((unknown)?),
+		}))
 			load_player(player)
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 3)
@@ -241,9 +250,9 @@ return {
 			end
 			player_map[player] = save()
 		end,
-		fire_all = function(value: {
-			id: unknown?,
-		})
+		fire_all = function(value: ({
+			id: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 3)
@@ -264,12 +273,9 @@ return {
 				player_map[player] = save()
 			end
 		end,
-		fire_except = function(
-			except: Player,
-			value: {
-				id: unknown?,
-			}
-		)
+		fire_except = function(except: Player, value: ({
+			id: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 3)
@@ -292,12 +298,9 @@ return {
 				end
 			end
 		end,
-		fire_list = function(
-			list: { Player },
-			value: {
-				id: unknown?,
-			}
-		)
+		fire_list = function(list: { Player }, value: ({
+			id: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 3)
@@ -320,12 +323,9 @@ return {
 		end,
 	},
 	create_character_on_client = {
-		fire = function(
-			player: Player,
-			value: {
-				id: unknown?,
-			}
-		)
+		fire = function(player: Player, value: ({
+			id: ((unknown)?),
+		}))
 			load_player(player)
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 4)
@@ -339,9 +339,9 @@ return {
 			end
 			player_map[player] = save()
 		end,
-		fire_all = function(value: {
-			id: unknown?,
-		})
+		fire_all = function(value: ({
+			id: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 4)
@@ -362,12 +362,9 @@ return {
 				player_map[player] = save()
 			end
 		end,
-		fire_except = function(
-			except: Player,
-			value: {
-				id: unknown?,
-			}
-		)
+		fire_except = function(except: Player, value: ({
+			id: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 4)
@@ -390,12 +387,9 @@ return {
 				end
 			end
 		end,
-		fire_list = function(
-			list: { Player },
-			value: {
-				id: unknown?,
-			}
-		)
+		fire_list = function(list: { Player }, value: ({
+			id: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 4)
@@ -418,12 +412,9 @@ return {
 		end,
 	},
 	player_replication = {
-		fire = function(
-			player: Player,
-			value: {
-				payload: unknown?,
-			}
-		)
+		fire = function(player: Player, value: ({
+			payload: ((unknown)?),
+		}))
 			load_player(player)
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 5)
@@ -437,9 +428,9 @@ return {
 			end
 			player_map[player] = save()
 		end,
-		fire_all = function(value: {
-			payload: unknown?,
-		})
+		fire_all = function(value: ({
+			payload: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 5)
@@ -460,12 +451,9 @@ return {
 				player_map[player] = save()
 			end
 		end,
-		fire_except = function(
-			except: Player,
-			value: {
-				payload: unknown?,
-			}
-		)
+		fire_except = function(except: Player, value: ({
+			payload: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 5)
@@ -488,12 +476,9 @@ return {
 				end
 			end
 		end,
-		fire_list = function(
-			list: { Player },
-			value: {
-				payload: unknown?,
-			}
-		)
+		fire_list = function(list: { Player }, value: ({
+			payload: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 5)
@@ -516,12 +501,9 @@ return {
 		end,
 	},
 	character_replication = {
-		fire = function(
-			player: Player,
-			value: {
-				payload: unknown?,
-			}
-		)
+		fire = function(player: Player, value: ({
+			payload: ((unknown)?),
+		}))
 			load_player(player)
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 6)
@@ -535,9 +517,9 @@ return {
 			end
 			player_map[player] = save()
 		end,
-		fire_all = function(value: {
-			payload: unknown?,
-		})
+		fire_all = function(value: ({
+			payload: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 6)
@@ -558,12 +540,9 @@ return {
 				player_map[player] = save()
 			end
 		end,
-		fire_except = function(
-			except: Player,
-			value: {
-				payload: unknown?,
-			}
-		)
+		fire_except = function(except: Player, value: ({
+			payload: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 6)
@@ -586,12 +565,9 @@ return {
 				end
 			end
 		end,
-		fire_list = function(
-			list: { Player },
-			value: {
-				payload: unknown?,
-			}
-		)
+		fire_list = function(list: { Player }, value: ({
+			payload: ((unknown)?),
+		}))
 			load_empty()
 			alloc(1)
 			buffer.writeu8(outgoing_buff, outgoing_apos, 6)
@@ -616,6 +592,13 @@ return {
 	player_loaded = {
 		set_callback = function(callback: (Player) -> ())
 			events[1] = callback
+		end,
+	},
+	character_sprint_update = {
+		set_callback = function(callback: (Player, ({
+			payload: ((unknown)?),
+		})) -> ())
+			events[7] = callback
 		end,
 	},
 }

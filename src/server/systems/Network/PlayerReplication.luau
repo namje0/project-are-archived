@@ -1,14 +1,10 @@
 --!strict
--- services
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- constants
-local SHARED = ReplicatedStorage.Shared
-local PACKAGES = SHARED.Packages
-local ECR = require(PACKAGES.ecr)
-local CTS = require(SHARED.CTS)
-local REMOTES = require(SHARED.Network.Server)
-local TYPES = require(SHARED.Types)
+local CTS = require("@shared/cts")
+local ECR = require("@packages/ecr")
+local REMOTES = require("@remotes/Server")
+local TYPES = require("@shared/types")
 
 local PLAYER_COMPONENTS = {
 	"PlayerCharacter",

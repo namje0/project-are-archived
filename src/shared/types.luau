@@ -1,6 +1,8 @@
 --!strict
 local ECR = require("@packages/ecr")
 
+export type Viewmodel = { viewmodel: Model, camera_viewmodel: Model }
+
 export type SystemContainer = {
 	system: { System | StatefulSystem },
 	event: "renderstepped" | "stepped" | "heartbeat",

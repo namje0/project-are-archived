@@ -20,31 +20,10 @@ local input_end = ECR.queue(UserInputService.InputEnded)
 
 UserInputService.MouseIconEnabled = false
 
-local movement_input = Vector3.new()
-
 local function parse_key(key: string, world: ECR.Registry, _dt: number, release: boolean)
 	local player_entity = Player:GetAttribute("id")
 	world:set(player_entity, CTS.PlayerInput, release and "-" .. key or "+" .. key)
-	--[[if key:match("move_") then
-		--local old_input = movement_input
-		if key:match("forward") then
-			movement_input += Vector3.new(0, 0, (release and 1 or -1))
-		end
-		if key:match("back") then
-			movement_input += Vector3.new(0, 0, (release and -1 or 1))
-		end
-		if key:match("left") then
-			movement_input += Vector3.new((release and 1 or -1), 0, 0)
-		end
-		if key:match("right") then
-			movement_input += Vector3.new((release and -1 or 1), 0, 0)
-		end
 
-		--local character = world:try_get(player_ent, CTS.PlayerCharacter)
-		world:set(player_ent, CTS.PlayerInput, movement_input)
-	elseif key == "jump" and not release then
-		print("jump")
-	else]]
 	if key == "debug_mode" and not release then
 		--[[TODO: F4 enables debug mode.
 			debug lets you see details like poise, hitboxes, etc. 

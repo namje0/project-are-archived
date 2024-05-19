@@ -30,7 +30,9 @@ event create_character_on_client = {
 	data: struct {
 		id: unknown
 	}
-}--network replication
+}
+
+--network replication
 event player_replication = {
 	from: Server,
 	type: Reliable,
@@ -42,6 +44,16 @@ event player_replication = {
 
 event character_replication = {
 	from: Server,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        payload: unknown 
+    },
+}
+
+--character
+event character_sprint_update = {
+	from: Client,
 	type: Reliable,
 	call: SingleAsync,
 	data: struct {

@@ -8,9 +8,11 @@ return ecr.name({
 	--player
 	PlayerCharacter = ecr.component() :: number,
 	PlayerInput = ecr.component() :: string,
+	CurrentItem = ecr.component() :: string,
 
 	--camera
 	CameraTarget = ecr.component() :: Instance,
+	Viewmodel = ecr.component() :: TYPES.Viewmodel,
 	ThirdPerson = ecr.tag(),
 
 	--group?
@@ -24,6 +26,7 @@ return ecr.name({
 	Owner = ecr.component() :: Player,
 	ModelType = ecr.component() :: string,
 	Active = ecr.tag(),
+	Sprinting = ecr.tag(),
 
 	--player statuses
 	VisorActive = ecr.tag(),

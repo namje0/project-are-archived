@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local CAMERA = workspace.CurrentCamera
 local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
+local REMOTES = require("@remotes/Client")
 local TYPES = require("@shared/types")
 local PLAYER = Players.LocalPlayer
 -- variables
@@ -25,7 +26,6 @@ CAMERA.CameraType = Enum.CameraType.Scriptable
 local function add_character(world: ECR.Registry, entity: ECR.entity)
 	local player_entity_id = PLAYER:GetAttribute("id")
 	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
-	warn("swap to camera?")
 	if tonumber(entity) == player_character then
 		print("set character for movement")
 		character = entity
@@ -53,9 +53,9 @@ return function(world: ECR.Registry)
 	return function(dt: number)
 		if character then
 			for key in input_queue:iter() do
-				print(key)
+				local release = key:match("-") and true or false
 				if key:match("move_") then
-					local release = key:match("-") and true or false
+					--TODO: this will sometimes bug and make you perpetually move, this system sucks. remake it
 					if key:match("forward") then
 						movement_input += Vector3.new(0, 0, (release and 1 or -1))
 					end
@@ -70,18 +70,28 @@ return function(world: ECR.Registry)
 					end
 				elseif key:match("+jump") then
 					root_part:ApplyImpulse(Vector3.new(0, 50 * root_part.Mass, 0))
+				elseif key:match("sprint") then
+					if not release then
+						--start sprinting
+						REMOTES.character_sprint_update.fire({
+							payload = true,
+						})
+					else
+						REMOTES.character_sprint_update.fire({
+							payload = false,
+						})
+					end
 				end
 			end
 
-			if movement_input then
-				local movement = movement_input
-				local dir = CAMERA.CFrame:VectorToWorldSpace(movement)
-				dir = Vector3.new(dir.X, 0, dir.Z)
-				if dir.Magnitude > 0 then
-					dir = dir.Unit
-				end
-				controller_manager.MovingDirection = dir
+			local movement = movement_input
+			local dir = CAMERA.CFrame:VectorToWorldSpace(movement)
+			dir = Vector3.new(dir.X, 0, dir.Z)
+			if dir.Magnitude > 0 then
+				dir = dir.Unit
 			end
+			controller_manager.MovingDirection = dir
+
 			--body rotation
 			local lerp = math.min(dt * 20, 1)
 

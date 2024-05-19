@@ -18,8 +18,10 @@ local LOOK_SENSITIVITY = Vector2.new(1 / 250, 1 / 250)
 local current_fov = 70
 local x, y = 0, 0
 local zoom = 18
+local offset: CFrame = CFrame.new()
 
-local camera: ECR.entity
+local camera_entity: ECR.entity
+local current_camera_viewmodel: Model?
 local camera_target_queue = ECR.queue()
 local camera_target: Model
 
@@ -37,9 +39,9 @@ end
 local function swap_camera(world: ECR.Registry, entity)
 	local player_entity_id = PLAYER:GetAttribute("id")
 	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
-	warn("swap to camera?")
+	warn("swap to camera_entity?")
 	if tonumber(entity) == player_character then
-		warn("swap to camera?")
+		warn("swap to camera_entity?")
 		local character_model = world:try_get(entity, CTS.Model)
 		if character_model then
 			camera_target_queue:add(character_model)
@@ -47,13 +49,18 @@ local function swap_camera(world: ECR.Registry, entity)
 	end
 end
 
+local function swap_viewmodel(world: ECR.Registry, viewmodel: TYPES.Viewmodel)
+	warn("swapped vm for cmera")
+	current_camera_viewmodel = viewmodel.camera_viewmodel
+end
+
 return function(world: ECR.Registry)
 	world:on_add(CTS.Camera):connect(function(entity: ECR.entity)
-		if camera then
-			warn("Attempted to add a camera when there is an existing one. Something has gone horribly wrong")
+		if camera_entity then
+			warn("Attempted to add a camera_entity when there is an existing one. Something has gone horribly wrong")
 			return
 		end
-		camera = entity
+		camera_entity = entity
 	end)
 	world:on_change(CTS.Active):connect(function(entity, _)
 		swap_camera(world, entity)
@@ -62,8 +69,15 @@ return function(world: ECR.Registry)
 		swap_camera(world, entity)
 	end)
 
+	world:on_change(CTS.Viewmodel):connect(function(_, model)
+		swap_viewmodel(world, model)
+	end)
+	world:on_add(CTS.Viewmodel):connect(function(_, model)
+		swap_viewmodel(world, model)
+	end)
+
 	UserInputService.InputChanged:Connect(function(inputObject: InputObject, processed: boolean)
-		if not processed and camera and camera_target then
+		if not processed and camera_entity and camera_target then
 			if inputObject.UserInputType == Enum.UserInputType.MouseMovement then
 				x = (x - inputObject.Delta.X * LOOK_SENSITIVITY.X * ZoomSensitivity()) % (math.pi * 2)
 				y = math.clamp(y - inputObject.Delta.Y * LOOK_SENSITIVITY.Y * ZoomSensitivity(), MIN_Y, MAX_Y)
@@ -75,11 +89,11 @@ return function(world: ECR.Registry)
 	raycastParams.FilterType = Enum.RaycastFilterType.Exclude
 
 	return function(dt: number)
-		if not camera then
+		if not camera_entity then
 			return
 		end
 
-		local third_person = world:has(camera, CTS.ThirdPerson)
+		local third_person = world:has(camera_entity, CTS.ThirdPerson)
 		if camera_target then
 			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 			CAMERA.FieldOfView = Lerp(CAMERA.FieldOfView, current_fov, math.min(dt * 10, 1))
@@ -109,20 +123,42 @@ return function(world: ECR.Registry)
 				CAMERA.CFrame = CFrame.new(position) * rotation
 				CAMERA.Focus = CAMERA.CFrame * CFrame.new(0, 0, -20)
 			else
-				local root_part = camera_target.PrimaryPart :: BasePart
-				local center = root_part.Position + Vector3.new(0, 1.25, 0)
-				local cframe = CFrame.new(center)
-					* CFrame.Angles(0, x, 0)
-					* CFrame.Angles(y, 0, 0)
-					* CFrame.new(0, 0, zoom - 10 * (1 - (CAMERA.FieldOfView / current_fov)))
-				local rotation = cframe - cframe.Position
-				CAMERA.CFrame = CFrame.new(center) * rotation
+				if current_camera_viewmodel :: Model then
+					local vm_root_part = current_camera_viewmodel.PrimaryPart :: BasePart
+					local vm_root_bone = vm_root_part:FindFirstChild("root") :: Bone
+					local vm_cam_offset = vm_root_bone:FindFirstChild("camera") :: Bone
+					--vm sway
+					offset = vm_root_part.CFrame:ToObjectSpace(vm_cam_offset.Transform)
+
+					local root_part = camera_target.PrimaryPart :: BasePart
+					local center = root_part.Position + Vector3.new(0, 1.25, 0)
+					local cframe = (CFrame.new(center) * offset)
+						* CFrame.Angles(0, x, 0)
+						* CFrame.Angles(y, 0, 0)
+						* CFrame.new(0, 0, zoom - 10 * (1 - (CAMERA.FieldOfView / current_fov)))
+
+					local rotation = cframe - cframe.Position
+
+					CAMERA.CFrame = (CFrame.new(center) * rotation)
+				else
+					warn("no viewmodel: this should never happen")
+					local root_part = camera_target.PrimaryPart :: BasePart
+					local center = root_part.Position + Vector3.new(0, 1.25, 0)
+					local cframe = CFrame.new(center)
+						* CFrame.Angles(0, x, 0)
+						* CFrame.Angles(y, 0, 0)
+						* CFrame.new(0, 0, zoom - 10 * (1 - (CAMERA.FieldOfView / current_fov)))
+
+					local rotation = cframe - cframe.Position
+
+					CAMERA.CFrame = (CFrame.new(center) * rotation)
+				end
 				CAMERA.Focus = CAMERA.CFrame * CFrame.new(0, 0, -20)
 			end
 		else
 			for model in camera_target_queue:iter() do
-				world:set(camera, CTS.CameraTarget, model)
-				camera_target = world:try_get(camera, CTS.CameraTarget) :: Model
+				world:set(camera_entity, CTS.CameraTarget, model)
+				camera_target = world:try_get(camera_entity, CTS.CameraTarget) :: Model
 			end
 		end
 	end

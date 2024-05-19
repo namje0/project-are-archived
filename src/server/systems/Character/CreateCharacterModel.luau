@@ -9,13 +9,14 @@ local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local ASSETS = SHARED:WaitForChild("Assets")
 local PLAYER_ASSETS = ASSETS.Player
-local ROOT_PART = PLAYER_ASSETS.RootPart
+local ROOT_PART = PLAYER_ASSETS.rootpart.RootPart
 local TYPES = require("@shared/types")
 local GAME_STORAGE = SHARED.GameStorage
 local GAME_CHAR_STORAGE = GAME_STORAGE:WaitForChild("CharacterStorage")
 
 local function set_up_character(model: Model)
 	local root_part = model.PrimaryPart :: BasePart
+	root_part.Transparency = 1
 
 	local controller_manager = Instance.new("ControllerManager")
 	controller_manager.Name = "ControllerManager"
@@ -32,7 +33,7 @@ local function set_up_character(model: Model)
 	ground_controller.Parent = controller_manager
 	ground_controller.BalanceRigidityEnabled = true
 	ground_controller.GroundOffset = 1
-	ground_controller.AccelerationTime = 0.2
+	ground_controller.AccelerationTime = 0
 	ground_controller.DecelerationTime = 0
 
 	local ground_sensor = Instance.new("ControllerPartSensor")

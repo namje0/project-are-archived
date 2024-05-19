@@ -1,16 +1,13 @@
 --!strict
 -- services
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- constants
-local SHARED = ReplicatedStorage.Shared
-local PACKAGES = SHARED.Packages
-local CTS = require(SHARED.CTS)
-local ECR = require(PACKAGES.ecr)
-local REMOTES = require(ReplicatedStorage.Shared.Network.Client)
+local CTS = require("@shared/cts")
+local ECR = require("@packages/ecr")
+local REMOTES = require("@remotes/Client")
 local PLAYER = Players.LocalPlayer
-local TYPES = require(SHARED.Types)
+local TYPES = require("@shared/types")
 
 --variables
 local create_player = ECR.queue()
@@ -33,5 +30,6 @@ return function(world: ECR.Registry)
 
 		local camera_entity = world:create()
 		world:add(camera_entity, CTS.Camera)
+		PLAYER:SetAttribute("camera_id", camera_entity)
 	end
 end :: TYPES.System
