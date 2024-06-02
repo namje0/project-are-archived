@@ -125,10 +125,11 @@ return function(world: ECR.Registry)
 			else
 				if current_camera_viewmodel :: Model then
 					local vm_root_part = current_camera_viewmodel.PrimaryPart :: BasePart
-					local vm_root_bone = vm_root_part:FindFirstChild("root") :: Bone
-					local vm_cam_offset = vm_root_bone:FindFirstChild("camera") :: Bone
+					--local vm_root_bone = vm_root_part:FindFirstChild("root") :: Bone
+					--local vm_cam_offset = vm_root_bone:FindFirstChild("camera") :: Bone
+					local vm_cam_offset = current_camera_viewmodel:FindFirstChild("camera_point") :: BasePart
 					--vm sway
-					offset = vm_root_part.CFrame:ToObjectSpace(vm_cam_offset.Transform)
+					offset = vm_root_part.CFrame:ToObjectSpace(vm_cam_offset.CFrame)
 
 					local root_part = camera_target.PrimaryPart :: BasePart
 					local center = root_part.Position + Vector3.new(0, 1.25, 0)
@@ -141,7 +142,7 @@ return function(world: ECR.Registry)
 
 					CAMERA.CFrame = (CFrame.new(center) * rotation)
 				else
-					warn("no viewmodel: this should never happen")
+					--warn("no viewmodel: this should never happen")
 					local root_part = camera_target.PrimaryPart :: BasePart
 					local center = root_part.Position + Vector3.new(0, 1.25, 0)
 					local cframe = CFrame.new(center)

@@ -9,7 +9,7 @@ local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local ASSETS = SHARED:WaitForChild("Assets")
 local PLAYER_ASSETS = ASSETS.Player
-local ROOT_PART = PLAYER_ASSETS.rootpart.RootPart
+local ROOT_PART = PLAYER_ASSETS.RootPart.RootPart
 local TYPES = require("@shared/types")
 local GAME_STORAGE = SHARED.GameStorage
 local GAME_CHAR_STORAGE = GAME_STORAGE:WaitForChild("CharacterStorage")
@@ -35,6 +35,7 @@ local function set_up_character(model: Model)
 	ground_controller.GroundOffset = 1
 	ground_controller.AccelerationTime = 0
 	ground_controller.DecelerationTime = 0
+	ground_controller.Friction = 10
 
 	local ground_sensor = Instance.new("ControllerPartSensor")
 	ground_sensor.Name = "GroundSensor"

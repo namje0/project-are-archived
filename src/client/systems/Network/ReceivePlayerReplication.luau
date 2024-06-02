@@ -26,7 +26,13 @@ return function(world: ECR.Registry)
 	for packet: any in player_replication:iter() do
 		for id, component_data in packet.payload do
 			if not world:contains(id) then
-				warn("player ID not in client registry for " .. PLAYER.Name .. ". something has gone horribly wrong")
+				warn(
+					"player ID "
+						.. id
+						.. " not in client registry for "
+						.. PLAYER.Name
+						.. ". something has gone horribly wrong"
+				)
 				continue
 			end
 

@@ -12,12 +12,15 @@ local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local TYPES = require("@shared/types")
 local ASSETS = SHARED:WaitForChild("Assets")
-local PLAYER_ASSETS = ASSETS.Player
-local DEFAULT_VM = PLAYER_ASSETS:WaitForChild("default-viewmodel"):WaitForChild("Viewmodel")
+local ITEMS = ASSETS.Items
+--local PLAYER_ASSETS = ASSETS.Player
+--local DEFAULT_VM = PLAYER_ASSETS:WaitForChild("default-viewmodel"):WaitForChild("Viewmodel")
 
 local PLAYER = Players.LocalPlayer
 
 --variables
+local viewmodel_requires = {}
+
 local current_viewmodel: Model?
 local current_camera_viewmodel: Model?
 
@@ -88,24 +91,6 @@ local function create_viewmodel(viewmodel: Model, world: ECR.Registry)
 	current_viewmodel = viewmodel :: Model
 
 	world:set(camera_entity, CTS.Viewmodel, { viewmodel = viewmodel, camera_viewmodel = camera_viewmodel })
-
-	--test anim, Remove after.
-	--do rmember that the camera viewmodel needs its own identical animation though.
-	local anim = Instance.new("Animation")
-	anim.AnimationId = "rbxassetid://17534729532"
-	anim.Parent = viewmodel
-	local anim_controller = viewmodel:FindFirstChild("AnimationController") :: AnimationController
-	local vm_anim = anim_controller:LoadAnimation(anim)
-
-	local anim_controller2 = camera_viewmodel:FindFirstChild("AnimationController") :: AnimationController
-	local vm_anim2 = anim_controller2:LoadAnimation(anim)
-	task.spawn(function()
-		while true do
-			vm_anim:Play()
-			vm_anim2:Play()
-			task.wait(1)
-		end
-	end)
 end
 
 local function destroy_viewmodel()
@@ -120,11 +105,11 @@ local function destroy_viewmodel()
 	current_camera_viewmodel = nil
 end
 
-local function swap_viewmodel(viewmodel: Model, world: ECR.Registry)
+local function swap_viewmodel(viewmodel: Folder, world: ECR.Registry)
 	if current_viewmodel then
 		destroy_viewmodel()
 	end
-	create_viewmodel(viewmodel, world)
+	--create_viewmodel(viewmodel, world)
 end
 
 local function calc_sine(speed: number, dtr: number) --//for idle sway
@@ -141,10 +126,10 @@ end
 return function(world: ECR.Registry)
 	world:on_add(CTS.Camera):connect(function(entity: ECR.entity)
 		camera_entity = entity
-		viewmodel_queue:add(DEFAULT_VM:clone())
+		--viewmodel_queue:add(DEFAULT_VM:clone())
 	end)
 
-	--on_add, on_change, on_remove for items here. swap to default VM when equipped item is nil, and make default VM the default on startup
+	--on_add, on_change, on_remove for items here. swap vms for the selected item. this will be 'Default' at the start.
 
 	return function(dt: number)
 		for model in viewmodel_queue:iter() do
@@ -152,7 +137,7 @@ return function(world: ECR.Registry)
 		end
 
 		if not current_viewmodel then
-			warn("no viewmodel")
+			--warn("no viewmodel")
 			return
 		end
 		local vm = current_viewmodel :: Model

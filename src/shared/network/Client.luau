@@ -134,13 +134,15 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
-local events = table.create(7)
-local event_queue: { [number]: { any } } = table.create(7)
+local events = table.create(9)
+local event_queue: { [number]: { any } } = table.create(9)
 event_queue[2] = 0
 event_queue[3] = {}
 event_queue[4] = {}
 event_queue[5] = {}
 event_queue[6] = {}
+event_queue[7] = {}
+event_queue[8] = {}
 reliable.OnClientEvent:Connect(function(buff, inst)
 	incoming_buff = buff
 	incoming_inst = inst
@@ -156,7 +158,9 @@ reliable.OnClientEvent:Connect(function(buff, inst)
 			else
 				event_queue[2] += 1
 				if event_queue[2] > 16 then
-					warn(`[ZAP] {#event_queue[2]} events in queue for start_world_on_client. Did you forget to attach a listener?`)
+					warn(
+						`[ZAP] {#event_queue[2]} events in queue for start_world_on_client. Did you forget to attach a listener?`
+					)
 				end
 			end
 		elseif id == 3 then
@@ -173,7 +177,9 @@ reliable.OnClientEvent:Connect(function(buff, inst)
 			else
 				table.insert(event_queue[3], value)
 				if #event_queue[3] > 64 then
-					warn(`[ZAP] {#event_queue[3]} events in queue for create_player_on_client. Did you forget to attach a listener?`)
+					warn(
+						`[ZAP] {#event_queue[3]} events in queue for create_player_on_client. Did you forget to attach a listener?`
+					)
 				end
 			end
 		elseif id == 4 then
@@ -190,7 +196,9 @@ reliable.OnClientEvent:Connect(function(buff, inst)
 			else
 				table.insert(event_queue[4], value)
 				if #event_queue[4] > 64 then
-					warn(`[ZAP] {#event_queue[4]} events in queue for create_character_on_client. Did you forget to attach a listener?`)
+					warn(
+						`[ZAP] {#event_queue[4]} events in queue for create_character_on_client. Did you forget to attach a listener?`
+					)
 				end
 			end
 		elseif id == 5 then
@@ -198,16 +206,18 @@ reliable.OnClientEvent:Connect(function(buff, inst)
 			value = {}
 			if buffer.readu8(incoming_buff, read(1)) == 1 then
 				incoming_ipos = incoming_ipos + 1
-				value.payload = incoming_inst[incoming_ipos]
+				value.items = incoming_inst[incoming_ipos]
 			else
-				value.payload = nil
+				value.items = nil
 			end
 			if events[5] then
 				task.spawn(events[5], value)
 			else
 				table.insert(event_queue[5], value)
 				if #event_queue[5] > 64 then
-					warn(`[ZAP] {#event_queue[5]} events in queue for player_replication. Did you forget to attach a listener?`)
+					warn(
+						`[ZAP] {#event_queue[5]} events in queue for initial_item_replication. Did you forget to attach a listener?`
+					)
 				end
 			end
 		elseif id == 6 then
@@ -224,7 +234,47 @@ reliable.OnClientEvent:Connect(function(buff, inst)
 			else
 				table.insert(event_queue[6], value)
 				if #event_queue[6] > 64 then
-					warn(`[ZAP] {#event_queue[6]} events in queue for character_replication. Did you forget to attach a listener?`)
+					warn(
+						`[ZAP] {#event_queue[6]} events in queue for item_replication. Did you forget to attach a listener?`
+					)
+				end
+			end
+		elseif id == 7 then
+			local value
+			value = {}
+			if buffer.readu8(incoming_buff, read(1)) == 1 then
+				incoming_ipos = incoming_ipos + 1
+				value.payload = incoming_inst[incoming_ipos]
+			else
+				value.payload = nil
+			end
+			if events[7] then
+				task.spawn(events[7], value)
+			else
+				table.insert(event_queue[7], value)
+				if #event_queue[7] > 64 then
+					warn(
+						`[ZAP] {#event_queue[7]} events in queue for player_replication. Did you forget to attach a listener?`
+					)
+				end
+			end
+		elseif id == 8 then
+			local value
+			value = {}
+			if buffer.readu8(incoming_buff, read(1)) == 1 then
+				incoming_ipos = incoming_ipos + 1
+				value.payload = incoming_inst[incoming_ipos]
+			else
+				value.payload = nil
+			end
+			if events[8] then
+				task.spawn(events[8], value)
+			else
+				table.insert(event_queue[8], value)
+				if #event_queue[8] > 64 then
+					warn(
+						`[ZAP] {#event_queue[8]} events in queue for character_replication. Did you forget to attach a listener?`
+					)
 				end
 			end
 		else
@@ -240,11 +290,11 @@ return {
 		end,
 	},
 	character_sprint_update = {
-		fire = function(value: ({
-			payload: ((unknown)?),
-		}))
+		fire = function(value: {
+			payload: unknown?,
+		})
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 7)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 9)
 			if value.payload == nil then
 				alloc(1)
 				buffer.writeu8(outgoing_buff, outgoing_apos, 0)
@@ -265,9 +315,9 @@ return {
 		end,
 	},
 	create_player_on_client = {
-		set_callback = function(callback: (({
-			id: ((unknown)?),
-		})) -> ())
+		set_callback = function(callback: ({
+			id: unknown?,
+		}) -> ())
 			events[3] = callback
 			for _, value in event_queue[3] do
 				task.spawn(callback, value)
@@ -276,9 +326,9 @@ return {
 		end,
 	},
 	create_character_on_client = {
-		set_callback = function(callback: (({
-			id: ((unknown)?),
-		})) -> ())
+		set_callback = function(callback: ({
+			id: unknown?,
+		}) -> ())
 			events[4] = callback
 			for _, value in event_queue[4] do
 				task.spawn(callback, value)
@@ -286,10 +336,10 @@ return {
 			event_queue[4] = {}
 		end,
 	},
-	player_replication = {
-		set_callback = function(callback: (({
-			payload: ((unknown)?),
-		})) -> ())
+	initial_item_replication = {
+		set_callback = function(callback: ({
+			items: unknown?,
+		}) -> ())
 			events[5] = callback
 			for _, value in event_queue[5] do
 				task.spawn(callback, value)
@@ -297,15 +347,37 @@ return {
 			event_queue[5] = {}
 		end,
 	},
-	character_replication = {
-		set_callback = function(callback: (({
-			payload: ((unknown)?),
-		})) -> ())
+	item_replication = {
+		set_callback = function(callback: ({
+			payload: unknown?,
+		}) -> ())
 			events[6] = callback
 			for _, value in event_queue[6] do
 				task.spawn(callback, value)
 			end
 			event_queue[6] = {}
+		end,
+	},
+	player_replication = {
+		set_callback = function(callback: ({
+			payload: unknown?,
+		}) -> ())
+			events[7] = callback
+			for _, value in event_queue[7] do
+				task.spawn(callback, value)
+			end
+			event_queue[7] = {}
+		end,
+	},
+	character_replication = {
+		set_callback = function(callback: ({
+			payload: unknown?,
+		}) -> ())
+			events[8] = callback
+			for _, value in event_queue[8] do
+				task.spawn(callback, value)
+			end
+			event_queue[8] = {}
 		end,
 	},
 }

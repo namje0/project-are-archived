@@ -7,6 +7,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 -- constants
 local SYSTEMS = ServerScriptService.Server.Systems
+local ITEM_SERVICE = require("@server/modules/Game/ItemService")
 local PLAYER_SERVICE = require("@server/modules/Game/PlayerService")
 local REMOTES = require("@remotes/Server")
 local START = require("@shared/modules/StartWorld")
@@ -58,6 +59,7 @@ function GameService:start_game()
 
 	--for now, only load testmap
 	load_map("flatgrass")
+	ITEM_SERVICE.spawn_items(world)
 
 	--set up player parties, player entities
 	--this wait is so playerReplication can get the on_added components... just keep the waits for now

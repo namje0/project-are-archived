@@ -8,15 +8,14 @@ local ASSETS = GAME.ReplicatedStorage.assets
 local MAPS = ASSETS.maps
 local PLAYER = ASSETS.player
 local PLAYER_MODELS = ASSETS.player_models
+local ITEMS = ASSETS.items
 local ENEMIES = ASSETS.enemies
 
 --import player assets
---default vm
-remodel.writeModelFile("assets/player/default-viewmodel/Viewmodel.rbxmx", PLAYER.default_viewmodel.Viewmodel)
 --hud vm
-remodel.writeModelFile("assets/player/hud-viewmodel/HUDViewmodel.rbxmx", PLAYER.hud_viewmodel.HUDViewmodel)
+remodel.writeModelFile("assets/player/HUDViewmodel/HUDViewmodel.rbxmx", PLAYER.hud_viewmodel.HUDViewmodel)
 --rootpart
-remodel.writeModelFile("assets/player/rootpart/RootPart.rbxmx", PLAYER.root_part.RootPart)
+remodel.writeModelFile("assets/player/RootPart/RootPart.rbxmx", PLAYER.root_part.RootPart)
 
 --[[for _, asset in ipairs(PLAYER:GetChildren()) do
 	--remodel.writeModelFile("assets/player/" .. asset.Name .. ".rbxmx", asset)
@@ -27,6 +26,41 @@ for _, model in ipairs(MAPS:GetChildren()) do
 	remodel.writeModelFile("assets/maps/" .. model.Name .. ".rbxmx", model)
 end
 
+--import items
+for _, item_category in ipairs(ITEMS:GetChildren()) do
+	--the 'default' isnt a category, this is the 'item' for when the player has holstered any items.
+	if item_category.Name == "Default" then
+		local item = item_category
+		fs.writeDir("assets/items/Default")
+		fs.writeDir("assets/items/Default/Viewmodel")
+		local viewmodel = item.Viewmodel.Viewmodel
+		remodel.writeModelFile("assets/items/default/Viewmodel/Viewmodel.rbxmx", viewmodel)
+	else
+		local category = item_category.Name
+		fs.writeDir("assets/items/" .. category)
+		for _, item in ipairs(item_category:GetChildren()) do
+			local directory = "assets/items/" .. category .. "/" .. item.Name
+			fs.writeDir(directory)
+
+			local viewmodel = item:FindFirstChild("Viewmodel")
+			local equipped_model = item:FindFirstChild("EquippedModel")
+			local world_model = item:FindFirstChild("Worldmodel")
+			if viewmodel then
+				fs.writeDir(directory .. "/Viewmodel")
+				remodel.writeModelFile(directory .. "/Viewmodel/Viewmodel.rbxmx", viewmodel)
+			end
+			if equipped_model then
+				fs.writeDir(directory .. "/EquippedModel")
+				remodel.writeModelFile(directory .. "/EquippedModel/EquippedModel.rbxmx", equipped_model)
+			end
+			if world_model then
+				fs.writeDir(directory .. "/Worldmodel")
+				remodel.writeModelFile(directory .. "/Worldmodel/Worldmodel.rbxmx", world_model)
+			end
+		end
+	end
+end
+
 --import player models
 for _, char in ipairs(PLAYER_MODELS:GetChildren()) do
 	local model = char:FindFirstChild("Model")
@@ -34,8 +68,8 @@ for _, char in ipairs(PLAYER_MODELS:GetChildren()) do
 		warn("NO MODEL FOUND FOR " .. char.Name)
 		return
 	end
-	local character = char:FindFirstChild("Model").Character
-	local root_part = char:FindFirstChild("Model").RootPart
+	local character = model.Character
+	local root_part = model.RootPart
 	fs.writeDir("assets/player-models/" .. char.Name .. "/Model")
 	remodel.writeModelFile("assets/player-models/" .. char.Name .. "/Model/Character.rbxmx", character)
 	remodel.writeModelFile("assets/player-models/" .. char.Name .. "/Model/RootPart.rbxmx", root_part)

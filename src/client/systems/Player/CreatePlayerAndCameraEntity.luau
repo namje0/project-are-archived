@@ -27,6 +27,7 @@ return function(world: ECR.Registry)
 		print("the player entity for " .. PLAYER.Name .. " has been created")
 		local player_entity = world:create(id)
 		world:add(player_entity, CTS.Player)
+		print("player id: " .. tostring(player_entity))
 
 		local camera_entity = world:create()
 		world:add(camera_entity, CTS.Camera)

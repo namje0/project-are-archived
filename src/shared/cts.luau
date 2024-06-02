@@ -9,6 +9,7 @@ return ecr.name({
 	PlayerCharacter = ecr.component() :: number,
 	PlayerInput = ecr.component() :: string,
 	CurrentItem = ecr.component() :: string,
+	Items = ecr.component() :: { ecr.entity },
 
 	--camera
 	CameraTarget = ecr.component() :: Instance,
@@ -22,18 +23,31 @@ return ecr.name({
 	Camera = ecr.tag(),
 	Spectator = ecr.tag(),
 
+	--item
+	Item = ecr.tag(),
+	ItemType = ecr.component() :: string,
+	ItemIntName = ecr.component() :: string,
+	ItemConfig = ecr.component() :: any, --TODO: type this to itemConfig table
+	--Ammo/Basic
+	ItemStack = ecr.component() :: number,
+	--ranged weapon
+	Magazine = ecr.component() :: number,
+
 	--character
 	Owner = ecr.component() :: Player,
 	ModelType = ecr.component() :: string,
+	MovementSpeed = ecr.component() :: number,
 	Active = ecr.tag(),
 	Sprinting = ecr.tag(),
+	Crouching = ecr.tag(),
 
 	--player statuses
 	VisorActive = ecr.tag(),
-	FlashlightActive = ecr.tag(),
+	LightActive = ecr.tag(),
 	RecorderActive = ecr.tag(),
 
 	Health = ecr.component() :: number,
+	Stamina = ecr.component() :: number,
 
 	Model = ecr.component() :: Model,
 })

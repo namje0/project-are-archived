@@ -33,6 +33,24 @@ event create_character_on_client = {
 }
 
 --network replication
+event initial_item_replication = {
+	from: Server,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        items: unknown 
+    },
+}
+
+event item_replication = {
+	from: Server,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        payload: unknown 
+    },
+}
+
 event player_replication = {
 	from: Server,
 	type: Reliable,

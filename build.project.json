@@ -23,7 +23,15 @@
         },
         "PlayerInteractable": {
           "$className": "Folder",
-          "$ignoreUnknownInstances": true
+          "$ignoreUnknownInstances": true,
+          "DroppedItems": {
+            "$className": "Folder",
+            "$ignoreUnknownInstances": true
+          },
+          "Doors": {
+            "$className": "Folder",
+            "$ignoreUnknownInstances": true
+          }
         },
         "Effects": {
           "$className": "Folder",
@@ -79,6 +87,9 @@
         "Types": {
           "$path": "dist/shared/types.luau"
         },
+        "Enums": {
+          "$path": "dist/shared/enums.luau"
+        },
         "Keybinds": {
           "$path": "dist/shared/keybinds.luau"
         },
@@ -104,6 +115,9 @@
         "Assets": {
           "$className": "Folder",
           "$ignoreUnknownInstances": true,
+          "Items": {
+            "$path": "assets/items"
+          },
           "Player": {
             "$path": "assets/player"
           },

@@ -16,7 +16,7 @@ local TYPES = require(SHARED.Types)
 --[[
 	keep this CTS require here or ECR will error with "cannot use component __, component must be created before registry creation"
 ]]
-local CTS = require(SHARED.CTS)
+local _CTS = require(SHARED.CTS)
 
 local systems_to_run = {
 	["stepped"] = {},
@@ -52,8 +52,8 @@ local function start(containers: { TYPES.SystemContainer })
 	for _, container in containers do
 		local event = container["event"]
 		local systems = container["system"]
-		for _, v: TYPES.System in systems do
-			local system = require(v)
+		for _, v: TYPES.System | TYPES.StatefulSystem in systems do
+			local system = require(v) :: any
 			local stateful_system = system(registry, 0)
 			if event == "renderstepped" then
 				local priority = container["priority"]

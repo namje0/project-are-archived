@@ -7,6 +7,7 @@ realm = "shared"
 [dependencies]
 promise = "evaera/promise@4.0.0"
 ecr = "centau/ecr@0.8.0"
+input = "sleitnick/input@2.3.0"
 #arch = "bohraz/arch@0.3.0"
 
 [server-dependencies]
