@@ -1,14 +1,10 @@
 --!strict
--- services
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- constants
-local SHARED = ReplicatedStorage.Shared
-local PACKAGES = SHARED.Packages
-local CTS = require(SHARED.CTS)
-local ECR = require(PACKAGES.ecr)
-local REMOTES = require(SHARED.Network.Client)
-local TYPES = require(SHARED.Types)
+local CTS = require("@shared/cts")
+local ECR = require("@packages/ecr")
+local REMOTES = require("@remotes/Client")
+local TYPES = require("@shared/types")
 
 --variables
 local character_replication = ECR.queue()

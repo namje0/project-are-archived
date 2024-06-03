@@ -17,7 +17,7 @@ return function(world: ECR.Registry)
 		sprint_queue:add(package)
 	end)
 
-	return function(_: number)
+	return function()
 		for package: { id: number, bool: boolean } in sprint_queue:iter() do
 			local character = package.id
 			local bool = package.bool

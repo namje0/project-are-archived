@@ -2,6 +2,7 @@
 --Handle item entity creation, item spawning
 
 -- services
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- constants
@@ -32,6 +33,7 @@ local function create_item(item_id: string, world: ECR.Registry): ECR.entity?
 		warn("Could not find item with item_id " .. item_id .. "!")
 		return nil
 	end
+
 	--TODO: probably cache item configs here, since they dont change between item entities and will save on memory probably
 	local config = require(base.Config) :: any
 	--local item_type = config.Type
@@ -72,18 +74,22 @@ local function spawn_item(item_id: string, pos: Vector3, world: ECR.Registry, in
 	local item_pos = raycastResult and raycastResult.Position + raycastResult.Normal or pos
 
 	--TODO: move this to its own function later when we implement dropping items
+	--TODO: use the item worldmodel instead
 	local dropped_item = Instance.new("Part")
 	dropped_item.Anchored = true
 	dropped_item.CanCollide = false
-	dropped_item.Material = Enum.Material.Neon
-	dropped_item.Color = Color3.new(0.2, 0.6, 0.5)
-	dropped_item.Transparency = 0.5
+	dropped_item.Material = Enum.Material.Grass
+	dropped_item.Color = Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255))
+	dropped_item.Transparency = 0
 	dropped_item.Size = Vector3.new(2, 2, 2)
 	dropped_item.Name = world:try_get(item, CTS.ItemIntName) :: string
 	dropped_item.CFrame = CFrame.new(item_pos)
+	dropped_item.Orientation = Vector3.new(0, math.random(-360, 360), 0)
 
 	dropped_item:SetAttribute("id", item)
 	dropped_item.Parent = DROPPED_ITEMS
+
+	CollectionService:AddTag(dropped_item, "Item")
 
 	--if not initial then
 	--end

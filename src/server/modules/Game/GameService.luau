@@ -52,6 +52,7 @@ function GameService:start_game()
 	local systems_to_run: { TYPES.SystemContainer } = {
 		{ system = SYSTEMS.Network:GetChildren(), event = "stepped" },
 		{ system = SYSTEMS.Character:GetChildren(), event = "stepped" },
+		{ system = SYSTEMS.Game:GetChildren(), event = "stepped" },
 	}
 	world = START(systems_to_run)
 

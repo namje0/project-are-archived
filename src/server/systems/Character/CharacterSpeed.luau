@@ -15,7 +15,7 @@ local speed_modifiers: { number } = {
 }
 
 return function(world: ECR.Registry)
-	return function(dt: number)
+	return function()
 		for id, _ in world:view(CTS.Character, CTS.Active) do
 			local modifier = 1
 			for component, value in speed_modifiers do

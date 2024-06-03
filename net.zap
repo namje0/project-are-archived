@@ -70,6 +70,15 @@ event character_replication = {
 }
 
 --character
+event loot_item = {
+	from: Client,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        item: unknown 
+    },
+}
+
 event character_sprint_update = {
 	from: Client,
 	type: Reliable,

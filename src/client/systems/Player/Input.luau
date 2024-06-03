@@ -1,9 +1,9 @@
 --!strict
 
---TODO: nothing actually runs in the system, maybe make it a normal module later and turn it into a function that takes in a world parameter
-
 -- services
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 -- constants
@@ -11,8 +11,12 @@ local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local INPUT = require("@packages/input")
 local KEYBINDS = require("@shared/keybinds")
+local REMOTES = require("@remotes/Client")
 local TYPES = require("@shared/types")
 local PLAYER = Players.LocalPlayer
+
+local FADE_IN = TweenInfo.new(0.4, Enum.EasingStyle.Linear, Enum.EasingDirection.Out)
+local LOOT_DISTANCE = 7.5
 
 local KEYBOARD = INPUT.Keyboard
 local MOUSE = INPUT.Mouse
@@ -20,8 +24,34 @@ local MOUSE = INPUT.Mouse
 --variables
 --local input_start = ECR.queue()
 --local input_end = ECR.queue()
+local params = RaycastParams.new()
+local current_item: Instance? = nil
 
 UserInputService.MouseIconEnabled = false
+
+--item highlights
+local function create_highlight(item: Instance)
+	print("create highlight")
+	local highlight = Instance.new("Highlight")
+	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+	highlight.Enabled = true
+	highlight.FillColor = Color3.new(0, 0, 0)
+	highlight.FillTransparency = 1
+	highlight.Name = "Outline"
+	highlight.OutlineColor = Color3.new(1, 1, 1)
+	highlight.OutlineTransparency = 1
+	highlight.Parent = item
+
+	local fadeInTween = TweenService:Create(highlight, FADE_IN, { OutlineTransparency = 0.3 })
+	fadeInTween:Play()
+end
+
+local function destroy_highlight(item: Instance)
+	local highlight = item:FindFirstChild("Outline")
+	if highlight then
+		highlight:Destroy()
+	end
+end
 
 local function parse_key(world: ECR.Registry, keybind: string, release: boolean)
 	if not keybind then
@@ -29,7 +59,15 @@ local function parse_key(world: ECR.Registry, keybind: string, release: boolean)
 	end
 	local player_entity = PLAYER:GetAttribute("id")
 	local input = release and "-" .. keybind or "+" .. keybind
+
 	print(input)
+
+	--do the looting function here.
+	if input == "+interact" and current_item then
+		print("loot")
+		REMOTES.loot_item.fire({ item = current_item })
+	end
+
 	world:set(player_entity, CTS.PlayerInput, input)
 end
 
@@ -37,7 +75,7 @@ return function(world: ECR.Registry)
 	local keyboard = KEYBOARD.new()
 	local mouse = MOUSE.new()
 
-	--TODO: add inputBegan for opening the esc menu or it'll mess up holding inputs (it will not register the key release)
+	--this inputBegan is for opening the esc menu or it'll mess up holding inputs (it will not register the key release). KeyDown doesnt register pressing esc it apparently
 	UserInputService.InputBegan:Connect(function(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.Keyboard then
 			if input.KeyCode == Enum.KeyCode.Escape then
@@ -76,5 +114,30 @@ return function(world: ECR.Registry)
 		parse_key(world, keybind, true)
 	end)
 
-	return function() end
+	return function()
+		--TODO: performance improvements
+		--local item = CollectionService:GetTagged("Item")
+		--params.FilterDescendantsInstances = { item }
+		--params.FilterType = Enum.RaycastFilterType.Include
+		--detect loot
+		local result = mouse:Raycast(params, LOOT_DISTANCE)
+		if result then
+			local instance = result.Instance :: Instance
+			if instance ~= current_item then
+				if current_item then
+					destroy_highlight(current_item)
+					current_item = nil
+				end
+				if CollectionService:HasTag(instance, "Item") then
+					create_highlight(instance)
+					current_item = instance
+				end
+			end
+		else
+			if current_item then
+				destroy_highlight(current_item)
+				current_item = nil
+			end
+		end
+	end
 end :: TYPES.StatefulSystem

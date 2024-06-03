@@ -1,14 +1,10 @@
 --!strict
--- services
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- constants
-local SHARED = ReplicatedStorage.Shared
-local PACKAGES = SHARED.Packages
-local CTS = require(SHARED.CTS)
-local ECR = require(PACKAGES.ecr)
-local REMOTES = require(SHARED.Network.Client)
-local TYPES = require(SHARED.Types)
+local CTS = require("@shared/cts")
+local ECR = require("@packages/ecr")
+local REMOTES = require("@remotes/Client")
+local TYPES = require("@shared/types")
 
 --variables
 local create_item_queue = ECR.queue()
@@ -32,11 +28,16 @@ return function(world: ECR.Registry)
 			local id = packet.id
 			local info = packet.info
 
+			if world:contains(id) then
+				warn("ID " .. id .. " already exists on the client?")
+				continue
+			end
+
 			local item = world:create(id)
 			world:add(item, CTS.Item)
 			world:set(item, CTS.ItemConfig, info.config)
 			world:set(item, CTS.ItemIntName, info.int_name)
-			--warn("item created on client: " .. item)
+			warn("item created on client: " .. item)
 		end
 		for packet: any in item_replication:iter() do
 			for id, component_data in packet.payload do
