@@ -65,6 +65,7 @@ local function parse_key(world: ECR.Registry, keybind: string, release: boolean)
 	--do the looting function here.
 	if input == "+interact" and current_item then
 		print("loot")
+		--local item_id = current_item:GetAttribute("id")
 		REMOTES.loot_item.fire({ item = current_item })
 	end
 

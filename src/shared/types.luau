@@ -1,4 +1,5 @@
 --!strict
+--components
 local ECR = require("@packages/ecr")
 
 export type Viewmodel = { viewmodel: Model, camera_viewmodel: Model }

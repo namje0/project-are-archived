@@ -13,6 +13,8 @@ local ECR = require("@packages/ecr")
 local TYPES = require("@shared/types")
 local ASSETS = SHARED:WaitForChild("Assets")
 local ITEMS = ASSETS.Items
+local ITEM_CONFIGS = SHARED.Modules.Items.ItemConfigs
+--local DEFAULT_VM = ITEMS:WaitForChild("Default"):WaitForChild("Viewmodel").Viewmodel
 --local PLAYER_ASSETS = ASSETS.Player
 --local DEFAULT_VM = PLAYER_ASSETS:WaitForChild("default-viewmodel"):WaitForChild("Viewmodel")
 
@@ -77,13 +79,19 @@ local function create_camera_viewmodel(viewmodel: Model)
 	return cam_vm
 end
 
-local function create_viewmodel(viewmodel: Model, world: ECR.Registry)
+local function create_viewmodel(vm: Model, world: ECR.Registry)
 	if current_viewmodel or current_camera_viewmodel then
 		warn("Attempted to create viewmodel without deleting existing one.")
 		return
 	end
 
 	--TODO: fix strict typing here
+	local viewmodel = vm:Clone()
+	for _, v in viewmodel:GetChildren() do
+		if v:IsA("BasePart") then
+			v.CanCollide = false
+		end
+	end
 	viewmodel.Parent = CAMERA
 
 	local camera_viewmodel = create_camera_viewmodel(viewmodel)
@@ -91,6 +99,24 @@ local function create_viewmodel(viewmodel: Model, world: ECR.Registry)
 	current_viewmodel = viewmodel :: Model
 
 	world:set(camera_entity, CTS.Viewmodel, { viewmodel = viewmodel, camera_viewmodel = camera_viewmodel })
+
+	--test anim, Remove after.
+	--do rmember that the camera viewmodel needs its own identical animation though.
+	--[[local anim = Instance.new("Animation")
+	anim.AnimationId = "rbxassetid://17564141260"
+	anim.Parent = viewmodel
+	local anim_controller = viewmodel:FindFirstChild("AnimationController") :: AnimationController
+	local vm_anim = anim_controller:LoadAnimation(anim)
+
+	local anim_controller2 = camera_viewmodel:FindFirstChild("AnimationController") :: AnimationController
+	local vm_anim2 = anim_controller2:LoadAnimation(anim)
+	task.spawn(function()
+		while true do
+			vm_anim:Play()
+			vm_anim2:Play()
+			task.wait(2)
+		end
+	end)]]
 end
 
 local function destroy_viewmodel()
@@ -105,11 +131,22 @@ local function destroy_viewmodel()
 	current_camera_viewmodel = nil
 end
 
-local function swap_viewmodel(viewmodel: Folder, world: ECR.Registry)
-	if current_viewmodel then
-		destroy_viewmodel()
+local function swap_viewmodel(item_name: string, world: ECR.Registry)
+	local item_config = ITEM_CONFIGS:FindFirstChild(item_name, true)
+	if not item_config then
+		warn("item config for " .. item_name .. " not found")
+		return
 	end
-	--create_viewmodel(viewmodel, world)
+	local item_type = item_config.Parent.Name
+	local item_asset = not "Default" and ITEMS[item_type]:FindFirstChild(item_name) or ITEMS.Default
+	local viewmodel = item_asset:FindFirstChild("Viewmodel").Viewmodel
+
+	if viewmodel then
+		if current_viewmodel then
+			destroy_viewmodel()
+		end
+		create_viewmodel(viewmodel, world)
+	end
 end
 
 local function calc_sine(speed: number, dtr: number) --//for idle sway
@@ -124,9 +161,10 @@ local function calc_sine(speed: number, dtr: number) --//for idle sway
 end
 
 return function(world: ECR.Registry)
+	--initial on_add for the camera entity. we'll also set the VM to the 'default' item here
 	world:on_add(CTS.Camera):connect(function(entity: ECR.entity)
 		camera_entity = entity
-		--viewmodel_queue:add(DEFAULT_VM:clone())
+		viewmodel_queue:add("Default")
 	end)
 
 	--on_add, on_change, on_remove for items here. swap vms for the selected item. this will be 'Default' at the start.
@@ -149,6 +187,7 @@ return function(world: ECR.Registry)
 		local delta_ratio = 60 / (1 / dt)
 		local x, y = CAMERA.CFrame:toObjectSpace(last_cf):ToOrientation()
 		--vm sway
+
 		sway = sway:Lerp(CFrame.Angles(math.sin(x) * sway_multipler, math.sin(y) * sway_multipler, 0), 0.15)
 		vm_lerp -= 0.1 / 5 * delta_ratio
 		if vm_lerp < 0 then

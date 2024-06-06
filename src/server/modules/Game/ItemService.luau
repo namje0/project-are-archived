@@ -43,17 +43,6 @@ local function create_item(item_id: string, world: ECR.Registry): ECR.entity?
 	world:set(item, CTS.ItemConfig, config)
 	world:set(item, CTS.ItemIntName, config.ItemIntName)
 
-	if math.random(1, 5) == 1 then
-		warn("item " .. item .. " has an empty mag")
-		world:set(item, CTS.Magazine, 0)
-		task.spawn(function()
-			task.wait(math.random(2, 5))
-			local mag = math.random(1, 30)
-			warn("setting item " .. item .. "'s mag to " .. mag)
-			world:set(item, CTS.Magazine, mag)
-		end)
-	end
-
 	--[[if item_type=="Ammo" then
 
 	else

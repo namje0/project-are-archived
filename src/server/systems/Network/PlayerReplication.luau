@@ -9,7 +9,7 @@ local TYPES = require("@shared/types")
 local PLAYER_COMPONENTS = {
 	"PlayerCharacter",
 	"CurrentItem",
-	"Items",
+	"Inventory",
 }
 
 --variables

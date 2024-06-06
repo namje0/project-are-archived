@@ -23,13 +23,13 @@ return function(world: ECR.Registry)
 		item_replication:add(packet)
 	end)
 
-	return function(dt: number)
+	return function()
 		for packet: any in create_item_queue:iter() do
 			local id = packet.id
 			local info = packet.info
 
 			if world:contains(id) then
-				warn("ID " .. id .. " already exists on the client?")
+				warn("ID " .. id .. " already exists on the client??? AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH")
 				continue
 			end
 
@@ -37,7 +37,7 @@ return function(world: ECR.Registry)
 			world:add(item, CTS.Item)
 			world:set(item, CTS.ItemConfig, info.config)
 			world:set(item, CTS.ItemIntName, info.int_name)
-			warn("item created on client: " .. item)
+			--warn("item created on client: " .. item)
 		end
 		for packet: any in item_replication:iter() do
 			for id, component_data in packet.payload do
@@ -48,7 +48,14 @@ return function(world: ECR.Registry)
 
 				for name, container in component_data do
 					local component = CTS[name]
-					warn("set " .. name .. " data to " .. container.data .. " for " .. id)
+					warn(
+						"set "
+							.. name
+							.. " data to "
+							.. (name == "ItemOwner" and container.data.Name or container.data)
+							.. " for "
+							.. id
+					)
 					world:set(id, component, container.data)
 				end
 			end

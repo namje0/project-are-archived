@@ -9,6 +9,7 @@ local TYPES = require("@shared/types")
 local ITEM_COMPONENTS = {
 	"ItemStack",
 	"Magazine",
+	"ItemOwner",
 }
 
 --variables

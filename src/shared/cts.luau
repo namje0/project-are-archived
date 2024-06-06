@@ -9,7 +9,7 @@ return ecr.name({
 	PlayerCharacter = ecr.component() :: number,
 	PlayerInput = ecr.component() :: string,
 	CurrentItem = ecr.component() :: string,
-	Items = ecr.component() :: { ecr.entity },
+	Inventory = ecr.component() :: { ecr.entity },
 
 	--camera
 	CameraTarget = ecr.component() :: Instance,
@@ -28,6 +28,7 @@ return ecr.name({
 	ItemType = ecr.component() :: string,
 	ItemIntName = ecr.component() :: string,
 	ItemConfig = ecr.component() :: any, --TODO: type this to itemConfig table
+	ItemOwner = ecr.component() :: Player,
 	--Ammo/Basic
 	ItemStack = ecr.component() :: number,
 	--ranged weapon

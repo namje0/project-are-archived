@@ -124,6 +124,8 @@ return function(world: ECR.Registry)
 				CAMERA.Focus = CAMERA.CFrame * CFrame.new(0, 0, -20)
 			else
 				if current_camera_viewmodel :: Model then
+					--TODO: figure out why the camera animation plays inverted when looking at negative axis
+
 					local vm_root_part = current_camera_viewmodel.PrimaryPart :: BasePart
 					--local vm_root_bone = vm_root_part:FindFirstChild("root") :: Bone
 					--local vm_cam_offset = vm_root_bone:FindFirstChild("camera") :: Bone

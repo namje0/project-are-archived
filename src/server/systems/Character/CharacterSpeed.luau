@@ -7,11 +7,11 @@ local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local TYPES = require("@shared/types")
 
-local BASE_MOVE_SPEED = 14
+local BASE_MOVE_SPEED = 16
 
 local speed_modifiers: { number } = {
-	Sprinting = 2,
-	Crouching = 0.6,
+	Sprinting = 1.5,
+	Crouching = 0.5,
 }
 
 return function(world: ECR.Registry)
@@ -24,7 +24,7 @@ return function(world: ECR.Registry)
 					modifier *= value
 				end
 			end
-			local speed = math.ceil(BASE_MOVE_SPEED * modifier)
+			local speed = math.floor(BASE_MOVE_SPEED * modifier)
 
 			world:set(id, CTS.MovementSpeed, speed)
 		end
