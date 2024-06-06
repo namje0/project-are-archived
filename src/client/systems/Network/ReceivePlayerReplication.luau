@@ -35,6 +35,10 @@ return function(world: ECR.Registry)
 
 			for name, container in component_data do
 				local component = CTS[name]
+				if name == "Inventory" then
+					print("new inventory:")
+					print(container.data)
+				end
 				world:set(id, component, container.data)
 			end
 		end

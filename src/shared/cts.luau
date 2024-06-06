@@ -10,6 +10,7 @@ return ecr.name({
 	PlayerInput = ecr.component() :: string,
 	CurrentItem = ecr.component() :: string,
 	Inventory = ecr.component() :: { ecr.entity },
+	MaxInventory = ecr.component() :: number,
 
 	--camera
 	CameraTarget = ecr.component() :: Instance,

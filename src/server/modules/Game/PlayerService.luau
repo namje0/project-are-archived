@@ -9,6 +9,8 @@ local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local REMOTES = require("@remotes/Server")
 
+local MAX_SLOTS = 6
+
 -- variables
 
 -- functions
@@ -23,7 +25,8 @@ local function init_player(player: Player, world: ECR.Registry)
 	local player_model = "Default"
 	local player_entity = world:create()
 	world:add(player_entity, CTS.Player)
-
+	world:set(player_entity, CTS.Inventory, {})
+	world:set(player_entity, CTS.MaxInventory, MAX_SLOTS) --TODO: find players max slots perk when thats added
 	player:SetAttribute("id", player_entity)
 
 	local character = world:create()

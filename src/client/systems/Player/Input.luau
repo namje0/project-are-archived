@@ -27,8 +27,9 @@ local MOUSE = INPUT.Mouse
 local params = RaycastParams.new()
 local current_item: Instance? = nil
 
-UserInputService.MouseIconEnabled = false
+local free_cursor = false
 
+UserInputService.MouseIconEnabled = false
 --item highlights
 local function create_highlight(item: Instance)
 	print("create highlight")

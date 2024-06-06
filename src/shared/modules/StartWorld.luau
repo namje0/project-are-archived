@@ -106,8 +106,9 @@ local function start(containers: { TYPES.SystemContainer })
 	--local new_registry = GORP.hook_world(registry)
 
 	if RunService:IsClient() then
-		--local client = GORP.get_client()
-		--client.enabled(true)
+		--[[local client = GORP.get_client()
+		client.gorp_selector()
+		client.enabled(true)]]
 		print("started ecr registry on client")
 	else
 		print("started ecr registry on server")
