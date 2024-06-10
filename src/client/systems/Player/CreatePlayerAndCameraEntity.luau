@@ -20,19 +20,27 @@ return function(world: ECR.Registry)
 	for packet in create_player:iter() do
 		local id: any = packet.id
 		if world:contains(id) then
-			warn("the player entity for " .. PLAYER.Name .. " already exists, that shouldnt happen!")
+			warn("the player entity " .. id .. " already exists, that shouldnt happen!")
 			return
 		end
 
-		print("the player entity for " .. PLAYER.Name .. " has been created")
+		print("the player entity for " .. id .. " has been created")
 		local player_entity = world:create(id)
 		world:add(player_entity, CTS.Player)
 		world:set(player_entity, CTS.Inventory, {})
 		world:set(player_entity, CTS.MaxInventory, 6) --TODO: find player max slot when added
 		print("player id: " .. tostring(player_entity))
 
-		local camera_entity = world:create()
-		world:add(camera_entity, CTS.Camera)
-		PLAYER:SetAttribute("camera_id", camera_entity)
+		local player_id = PLAYER:GetAttribute("id")
+		if player_id then
+			if player_id == id then
+				print("the player entity: " .. id .. " is for " .. PLAYER.Name)
+				local camera_entity = world:create()
+				world:add(camera_entity, CTS.Camera)
+				PLAYER:SetAttribute("camera_id", camera_entity)
+			end
+		else
+			warn("player id attribute on " .. PLAYER.Name .. " isnt made yet")
+		end
 	end
 end :: TYPES.System

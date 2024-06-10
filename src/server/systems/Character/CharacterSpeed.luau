@@ -15,32 +15,30 @@ local speed_modifiers: { number } = {
 }
 
 return function(world: ECR.Registry)
-	return function()
-		for id, _ in world:view(CTS.Character, CTS.Active) do
-			local modifier = 1
-			for component, value in speed_modifiers do
-				local result = world:has(id, CTS[component])
-				if result then
-					modifier *= value
-				end
+	for id, _ in world:view(CTS.Character, CTS.Active) do
+		local modifier = 1
+		for component, value in speed_modifiers do
+			local result = world:has(id, CTS[component])
+			if result then
+				modifier *= value
 			end
-			local speed = math.floor(BASE_MOVE_SPEED * modifier)
-
-			world:set(id, CTS.MovementSpeed, speed)
 		end
-		for _, model, speed in world:view(CTS.Model, CTS.MovementSpeed, CTS.Character, CTS.Active) do
-			local controller_manager = model:FindFirstChild("ControllerManager")
-			if controller_manager then
-				controller_manager.BaseMoveSpeed = speed
-				local ground_controller = controller_manager.GroundController
-				if speed > BASE_MOVE_SPEED then
-					ground_controller.AccelerationTime = 0.1 * (speed / BASE_MOVE_SPEED)
-					ground_controller.DecelerationTime = 0.1 * (speed / BASE_MOVE_SPEED)
-				else
-					ground_controller.AccelerationTime = 0.1
-					ground_controller.DecelerationTime = 0.12
-				end
+		local speed = math.floor(BASE_MOVE_SPEED * modifier)
+
+		world:set(id, CTS.MovementSpeed, speed)
+	end
+	for _, model, speed in world:view(CTS.Model, CTS.MovementSpeed, CTS.Character, CTS.Active) do
+		local controller_manager = model:FindFirstChild("ControllerManager")
+		if controller_manager then
+			controller_manager.BaseMoveSpeed = speed
+			local ground_controller = controller_manager.GroundController
+			if speed > BASE_MOVE_SPEED then
+				ground_controller.AccelerationTime = 0.1 * (speed / BASE_MOVE_SPEED)
+				ground_controller.DecelerationTime = 0.1 * (speed / BASE_MOVE_SPEED)
+			else
+				ground_controller.AccelerationTime = 0.1
+				ground_controller.DecelerationTime = 0.12
 			end
 		end
 	end
-end :: TYPES.StatefulSystem
+end :: TYPES.System

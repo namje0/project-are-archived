@@ -1,4 +1,3 @@
---#selene: allow(unused_variable)
 -- services
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -7,8 +6,8 @@ local REMOTES = require("@remotes/Client")
 local START = require("@shared/modules/StartWorld")
 local TYPES = require("@shared/types")
 local SYSTEMS = ReplicatedStorage.Client.Systems
---init
 
+--init
 --the player is fully loaded (game:IsLoaded()) at this point.
 REMOTES.player_loaded.fire()
 
@@ -24,6 +23,8 @@ REMOTES.start_world_on_client.set_callback(function()
 		{ system = { SYSTEMS.Character.Control }, event = "renderstepped", priority = 300 },
 
 		{ system = { SYSTEMS.Player.CreatePlayerAndCameraEntity }, event = "stepped" },
+		{ system = { SYSTEMS.Player.Item }, event = "stepped" },
+		{ system = { SYSTEMS.Player.UpdateInventory }, event = "stepped" },
 		{ system = { SYSTEMS.Character.CreateCharacterEntity }, event = "stepped" },
 		{ system = { SYSTEMS.Character.CreateCharacterModel }, event = "stepped" },
 	}

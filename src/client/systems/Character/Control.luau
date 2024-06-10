@@ -91,23 +91,7 @@ return function(world: ECR.Registry)
 					2. trying to grab the last input just wont work due to being able to press multiple buttons at once
 
 					swap back to the older system we made for anatta, detect the movement input separately and in the loop itself
-					this means the input is split between two systems (Input.luau and this one) but thats probably not too taxing
-
-					if key:match("move_") then
-						--TODO: this will sometimes bug and make you perpetually move
-						if key:match("forward") then
-							movement_input += Vector3.new(0, 0, (release and 1 or -1))
-						end
-						if key:match("back") then
-							movement_input += Vector3.new(0, 0, (release and -1 or 1))
-						end
-						if key:match("left") then
-							movement_input += Vector3.new((release and 1 or -1), 0, 0)
-						end
-						if key:match("right") then
-							movement_input += Vector3.new((release and -1 or 1), 0, 0)
-						end
-					end
+					this means the input is split between two systems (Input.luau and this one) but thats probably fine
 				]]
 				if key:match("+jump") then
 					--dont forget to make it so you cant jump in the air...

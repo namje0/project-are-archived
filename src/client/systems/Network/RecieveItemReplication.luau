@@ -29,6 +29,7 @@ return function(world: ECR.Registry)
 			local info = packet.info
 
 			if world:contains(id) then
+				--TODO: fix the duplicate id it should never happen
 				warn("ID " .. id .. " already exists on the client??? AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH")
 				continue
 			end
@@ -48,7 +49,7 @@ return function(world: ECR.Registry)
 
 				for name, container in component_data do
 					local component = CTS[name]
-					warn(
+					warn( --remove this later what is this?
 						"set "
 							.. name
 							.. " data to "

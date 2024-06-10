@@ -21,8 +21,6 @@ local function add_item(world: ECR.Registry, player: Player, player_entity: numb
 		if inventory and max_inventory then
 			if #inventory < max_inventory then
 				world:set(item_id, CTS.ItemOwner, player)
-				table.insert(inventory, item_id)
-				world:set(player_entity, CTS.Inventory, inventory)
 				item:Destroy()
 			else
 				warn("ERROR: inv full")
