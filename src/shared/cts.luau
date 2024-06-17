@@ -8,9 +8,12 @@ return ecr.name({
 	--player
 	PlayerCharacter = ecr.component() :: number,
 	PlayerInput = ecr.component() :: string,
-	CurrentItem = ecr.component() :: string,
-	Inventory = ecr.component() :: { ecr.entity },
+
+	--player inventory
+	CurrentItem = ecr.component() :: number,
 	MaxInventory = ecr.component() :: number,
+	Inventory = ecr.component() :: TYPES.Inventory,
+	InventorySlots = ecr.component() :: TYPES.InventorySlots,
 
 	--camera
 	CameraTarget = ecr.component() :: Instance,
@@ -51,5 +54,6 @@ return ecr.name({
 	Health = ecr.component() :: number,
 	Stamina = ecr.component() :: number,
 
+	--generic
 	Model = ecr.component() :: Model,
 })

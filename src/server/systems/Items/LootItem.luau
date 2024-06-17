@@ -19,7 +19,8 @@ local function add_item(world: ECR.Registry, player: Player, player_entity: numb
 		local inventory = world:try_get(player_entity, CTS.Inventory)
 		local max_inventory = world:try_get(player_entity, CTS.MaxInventory)
 		if inventory and max_inventory then
-			if #inventory < max_inventory then
+			local item_amount = inventory.amount_of_items
+			if item_amount < max_inventory then
 				world:set(item_id, CTS.ItemOwner, player)
 				item:Destroy()
 			else
@@ -34,7 +35,6 @@ end
 return function(world: ECR.Registry)
 	REMOTES.loot_item.set_callback(function(player, packet)
 		local item = packet.item :: BasePart
-		print(item)
 
 		local player_entity = player:GetAttribute("id")
 		local character = world:try_get(player_entity, CTS.PlayerCharacter)

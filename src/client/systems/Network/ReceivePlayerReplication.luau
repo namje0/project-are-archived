@@ -35,6 +35,7 @@ return function(world: ECR.Registry)
 
 			for name, container in component_data do
 				local component = CTS[name]
+				print("set " .. name .. " to " .. container.data)
 				world:set(id, component, container.data)
 			end
 		end

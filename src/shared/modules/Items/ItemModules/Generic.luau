@@ -1,43 +1,46 @@
 local module = {}
 
-function module.Create(self, item)
-	local itemModule = {
-		Item = item,
-		Equipped = false,
-		Connections = {},
+function module.create(self, item)
+	local item_module = {
+		item = item,
+		equipped = false,
+		connections = {},
 	}
 
-	function itemModule.Connect()
+	function item_module.connect()
 		-- called when the item is first initialized on the client
+		-- not sure what could be needed here, leave it for now
 	end
 
-	function itemModule.Disconnect()
+	function item_module.disconnect()
 		-- called when the item leaves the client's control
-		for _, connection in pairs(self.Connections) do
+		for _, connection in pairs(self.connections) do
 			connection:Disconnect()
 		end
-		self.Connections = {}
+		self.connections = {}
 	end
 
-	function itemModule.Equip()
+	function item_module.equip()
 		-- called when the item is equipped
-		self.Equipped = true
+		self.equipped = true
 	end
 
-	function itemModule.Unequip()
+	function item_module.unequip()
 		-- called when the item is unequipped
-		self.Equipped = false
+		self.equipped = false
 	end
 
-	function itemModule.Activate()
+	function item_module.activate()
 		-- called when the item is activated
+		print("activate basic")
 	end
 
-	function itemModule.Deactivate()
+	function item_module.deactivate()
 		-- called when then item is deactivated
+		print("deactivate basic")
 	end
 
-	return itemModule
+	return item_module
 end
 
 return module

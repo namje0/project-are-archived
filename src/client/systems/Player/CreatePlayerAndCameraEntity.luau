@@ -27,8 +27,11 @@ return function(world: ECR.Registry)
 		print("the player entity for " .. id .. " has been created")
 		local player_entity = world:create(id)
 		world:add(player_entity, CTS.Player)
-		world:set(player_entity, CTS.Inventory, {})
-		world:set(player_entity, CTS.MaxInventory, 6) --TODO: find player max slot when added
+		world:set(player_entity, CTS.Inventory, {
+			["amount_of_items"] = 0,
+			["items"] = {},
+		})
+		world:set(player_entity, CTS.MaxInventory, 8) --TODO: find player max slot when added
 		print("player id: " .. tostring(player_entity))
 
 		local player_id = PLAYER:GetAttribute("id")

@@ -15,8 +15,12 @@ return function(world: ECR.Registry)
 		local inventory = world:try_get(player_entity, CTS.Inventory)
 		local max_inventory = world:try_get(player_entity, CTS.MaxInventory)
 		if inventory and max_inventory then
-			if #inventory < max_inventory then
-				table.insert(inventory, entity)
+			local item_amount = inventory.amount_of_items
+			if item_amount < max_inventory then
+				--table.insert(inventory, entity)
+				local id = tonumber(entity) :: number
+				inventory.items[id] = id
+				inventory.amount_of_items += 1
 				world:set(player_entity, CTS.Inventory, inventory)
 				warn("updated item inventory for on SERVER " .. player.Name)
 				warn(world:try_get(player_entity, CTS.Inventory))

@@ -134,8 +134,8 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
-local events = table.create(10)
-local event_queue: { [number]: { any } } = table.create(10)
+local events = table.create(11)
+local event_queue: { [number]: { any } } = table.create(11)
 event_queue[2] = 0
 event_queue[3] = {}
 event_queue[4] = {}
@@ -305,12 +305,28 @@ return {
 			end
 		end,
 	},
+	equip_item = {
+		fire = function(value: {
+			item: unknown?,
+		})
+			alloc(1)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 10)
+			if value.item == nil then
+				alloc(1)
+				buffer.writeu8(outgoing_buff, outgoing_apos, 0)
+			else
+				alloc(1)
+				buffer.writeu8(outgoing_buff, outgoing_apos, 1)
+				table.insert(outgoing_inst, value.item)
+			end
+		end,
+	},
 	character_sprint_update = {
 		fire = function(value: {
 			payload: unknown?,
 		})
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 10)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 11)
 			if value.payload == nil then
 				alloc(1)
 				buffer.writeu8(outgoing_buff, outgoing_apos, 0)

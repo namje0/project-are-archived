@@ -61,7 +61,7 @@ local function parse_key(world: ECR.Registry, keybind: string, release: boolean)
 	local player_entity = PLAYER:GetAttribute("id")
 	local input = release and "-" .. keybind or "+" .. keybind
 
-	print(input)
+	--print(input)
 
 	--do the looting function here.
 	if input == "+interact" and current_item then

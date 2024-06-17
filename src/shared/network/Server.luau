@@ -152,7 +152,7 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-local events = table.create(10)
+local events = table.create(11)
 reliable.OnServerEvent:Connect(function(player, buff, inst)
 	incoming_buff = buff
 	incoming_inst = inst
@@ -183,12 +183,24 @@ reliable.OnServerEvent:Connect(function(player, buff, inst)
 			value = {}
 			if buffer.readu8(incoming_buff, read(1)) == 1 then
 				incoming_ipos = incoming_ipos + 1
+				value.item = incoming_inst[incoming_ipos]
+			else
+				value.item = nil
+			end
+			if events[10] then
+				task.spawn(events[10], player, value)
+			end
+		elseif id == 11 then
+			local value
+			value = {}
+			if buffer.readu8(incoming_buff, read(1)) == 1 then
+				incoming_ipos = incoming_ipos + 1
 				value.payload = incoming_inst[incoming_ipos]
 			else
 				value.payload = nil
 			end
-			if events[10] then
-				task.spawn(events[10], player, value)
+			if events[11] then
+				task.spawn(events[11], player, value)
 			end
 		else
 			error("Unknown event id")
@@ -845,11 +857,18 @@ return {
 			events[9] = callback
 		end,
 	},
+	equip_item = {
+		set_callback = function(callback: (Player, {
+			item: unknown?,
+		}) -> ())
+			events[10] = callback
+		end,
+	},
 	character_sprint_update = {
 		set_callback = function(callback: (Player, {
 			payload: unknown?,
 		}) -> ())
-			events[10] = callback
+			events[11] = callback
 		end,
 	},
 }

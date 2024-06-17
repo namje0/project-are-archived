@@ -24,7 +24,6 @@ REMOTES.start_world_on_client.set_callback(function()
 
 		{ system = { SYSTEMS.Player.CreatePlayerAndCameraEntity }, event = "stepped" },
 		{ system = { SYSTEMS.Player.Item }, event = "stepped" },
-		{ system = { SYSTEMS.Player.UpdateInventory }, event = "stepped" },
 		{ system = { SYSTEMS.Character.CreateCharacterEntity }, event = "stepped" },
 		{ system = { SYSTEMS.Character.CreateCharacterModel }, event = "stepped" },
 	}

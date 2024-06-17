@@ -9,22 +9,22 @@ local keybinds = {
 	[Enum.KeyCode.F4] = "debug_mode",
 
 	[Enum.KeyCode.Escape] = "menu",
+
+	[Enum.KeyCode.One] = "slot_1",
+	[Enum.KeyCode.Two] = "slot_2",
+	[Enum.KeyCode.Three] = "slot_3",
+	[Enum.KeyCode.Four] = "slot_4",
+	[Enum.KeyCode.Five] = "slot_5",
+	[Enum.KeyCode.Six] = "slot_6",
+	[Enum.KeyCode.Seven] = "slot_7",
+	[Enum.KeyCode.Eight] = "slot_8",
+	[Enum.KeyCode.Nine] = "slot_9",
+	[Enum.KeyCode.Zero] = "slot_0",
 }
 
 local mouse_keybinds = {
 	["lmb"] = "use_item",
 	["rmb"] = "use_item_2",
 }
---[[
-local movement_keybinds = {
-	[Enum.KeyCode.W] = "move_forward",
-	[Enum.KeyCode.A] = "move_left",
-	[Enum.KeyCode.S] = "move_back",
-	[Enum.KeyCode.D] = "move_right",
-	[Enum.KeyCode.Up] = "move_forward",
-	[Enum.KeyCode.Left] = "move_left",
-	[Enum.KeyCode.Down] = "move_back",
-	[Enum.KeyCode.Right] = "move_right",
-}]]
 
 return { keybinds = keybinds, mouse_keybinds = mouse_keybinds }
