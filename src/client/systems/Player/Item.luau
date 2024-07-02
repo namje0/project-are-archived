@@ -1,5 +1,7 @@
 --!strict
 
+--TODO: split this up into multiple systems later
+
 --handles items, inventory slots
 
 -- services
@@ -81,7 +83,6 @@ local function update_slots(world: ECR.Registry, new_max_slots: number)
 		end
 	end
 	max_slots = new_max_slots
-	print(slots)
 	world:set(player_id, CTS.InventorySlots, slots)
 end
 
@@ -124,12 +125,18 @@ local function slot_item(world: ECR.Registry, item: ECR.entity)
 end
 
 return function(world: ECR.Registry)
-	world:on_add(CTS.MaxInventory):connect(function(_, num)
-		update_slots(world, num)
+	world:on_add(CTS.MaxInventory):connect(function(entity: ECR.entity, num)
+		local player_id = PLAYER:GetAttribute("id")
+		if entity == player_id then
+			update_slots(world, num)
+		end
 	end)
 
-	world:on_change(CTS.MaxInventory):connect(function(_, num)
-		update_slots(world, num)
+	world:on_change(CTS.MaxInventory):connect(function(entity: ECR.entity, num)
+		local player_id = PLAYER:GetAttribute("id")
+		if entity == player_id then
+			update_slots(world, num)
+		end
 	end)
 
 	world:on_add(CTS.ItemOwner):connect(function(entity: ECR.entity, player: Player)
@@ -178,10 +185,24 @@ return function(world: ECR.Registry)
 	return function()
 		for key in input_queue:iter() do
 			local release = string.find(key, "-") and true or false
-			if key:match("use_item") then
-				print("use item - LMB")
-			elseif key:match("use_item2") then
-				print("use item - RMB")
+			if key:match("use_item_2") then
+				local equipped_item = world:try_get(PLAYER:GetAttribute("id"), CTS.CurrentItem)
+				if equipped_item then
+					if not release then
+						handled_items[equipped_item].activate2()
+					else
+						handled_items[equipped_item].deactivate2()
+					end
+				end
+			elseif key:match("use_item") then
+				local equipped_item = world:try_get(PLAYER:GetAttribute("id"), CTS.CurrentItem)
+				if equipped_item then
+					if not release then
+						handled_items[equipped_item].activate()
+					else
+						handled_items[equipped_item].deactivate()
+					end
+				end
 			elseif key:match("slot_") and not release then
 				local number = tonumber(string.sub(key, -1)) :: number
 

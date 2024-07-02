@@ -69,10 +69,8 @@ for _, char in ipairs(PLAYER_MODELS:GetChildren()) do
 		return
 	end
 	local character = model.Character
-	local root_part = model.RootPart
 	fs.writeDir("assets/player-models/" .. char.Name .. "/Model")
 	remodel.writeModelFile("assets/player-models/" .. char.Name .. "/Model/Character.rbxmx", character)
-	remodel.writeModelFile("assets/player-models/" .. char.Name .. "/Model/RootPart.rbxmx", root_part)
 end
 
 print("importing assets finished")

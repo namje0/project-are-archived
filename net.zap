@@ -97,4 +97,14 @@ event character_sprint_update = {
     },
 }
 
+event character_crouch_update = {
+	from: Client,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        payload: unknown 
+    },
+}
+
+
 

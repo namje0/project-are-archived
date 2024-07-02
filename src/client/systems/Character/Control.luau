@@ -1,5 +1,6 @@
 --!strict
 -- services
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
@@ -27,6 +28,11 @@ local movement_input = Vector3.new()
 local sprinting = false
 local holding_sprint = false
 
+local crouching = false
+local holding_crouch = false
+local crouch_params = RaycastParams.new()
+crouch_params.FilterType = Enum.RaycastFilterType.Exclude
+
 local input_queue = ECR.queue()
 
 CAMERA.CameraType = Enum.CameraType.Scriptable
@@ -34,6 +40,14 @@ CAMERA.CameraType = Enum.CameraType.Scriptable
 local function add_character(world: ECR.Registry, entity: ECR.entity)
 	local player_entity_id = PLAYER:GetAttribute("id")
 	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
+
+	if not player_character then
+		repeat
+			task.wait()
+		until world:try_get(player_entity_id, CTS.PlayerCharacter) ~= nil
+		player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
+	end
+
 	if tonumber(entity) == player_character then
 		print("set character for movement")
 		character = entity
@@ -69,6 +83,40 @@ local function stop_sprinting()
 	end
 end
 
+local function start_crouching()
+	crouching = true
+	REMOTES.character_crouch_update.fire({
+		payload = crouching,
+	})
+end
+
+local function stop_crouching()
+	if crouching then
+		crouching = false
+		REMOTES.character_crouch_update.fire({
+			payload = crouching,
+		})
+	end
+end
+
+local function can_uncrouch()
+	crouch_params.FilterDescendantsInstances = { CollectionService:GetTagged("CameraIgnore") }
+
+	--check if spherecast is too costly, use multiple raycasts instead?
+	local radius
+	if holding_crouch then
+		radius = 2
+	else
+		radius = 1
+	end
+	local raycastResult =
+		workspace:Spherecast(root_part.Position - Vector3.new(0, 1, 0), radius, Vector3.yAxis * 1.8, crouch_params)
+	if raycastResult then
+		return false
+	end
+	return true
+end
+
 return function(world: ECR.Registry)
 	local keyboard = KEYBOARD.new()
 
@@ -94,9 +142,17 @@ return function(world: ECR.Registry)
 					this means the input is split between two systems (Input.luau and this one) but thats probably fine
 				]]
 				if key:match("+jump") then
-					--dont forget to make it so you cant jump in the air...
-					root_part:ApplyImpulse(Vector3.new(0, 50 * root_part.Mass, 0))
-					--TODO: apply directional movement to the impulse to.
+					if crouching then
+						continue
+					end
+					local ground_sensor = controller_manager.GroundSensor :: ControllerPartSensor
+					if not ground_sensor then
+						continue
+					end
+					if ground_sensor.SensedPart then
+						local dir = controller_manager.MovingDirection
+						root_part:ApplyImpulse(Vector3.new(0, 40 * root_part.Mass, 0) * Vector3.new(dir.X, 1, dir.Z))
+					end
 				elseif key:match("sprint") then
 					if not release then
 						holding_sprint = true
@@ -107,9 +163,30 @@ return function(world: ECR.Registry)
 						holding_sprint = false
 						stop_sprinting()
 					end
+				elseif key:match("crouch") then
+					if not release then
+						holding_crouch = true
+					else
+						holding_crouch = false
+					end
 				elseif key:match("+menu") then
 					holding_sprint = false
 					stop_sprinting()
+				end
+			end
+
+			if holding_crouch then
+				if not crouching then
+					start_crouching()
+				end
+			end
+			if can_uncrouch() then
+				if crouching and not holding_crouch then
+					stop_crouching()
+				end
+			else
+				if not crouching and not holding_crouch then
+					start_crouching()
 				end
 			end
 

@@ -16,6 +16,7 @@ local LOOK_SENSITIVITY = Vector2.new(1 / 250, 1 / 250)
 
 --variables
 local current_fov = 70
+local current_y = 0
 local x, y = 0, 0
 local zoom = 18
 local offset: CFrame = CFrame.new()
@@ -39,13 +40,25 @@ end
 local function swap_camera(world: ECR.Registry, entity)
 	local player_entity_id = PLAYER:GetAttribute("id")
 	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
-	warn("swap to camera_entity?")
+
+	if not player_character then
+		repeat
+			task.wait()
+		until world:try_get(player_entity_id, CTS.PlayerCharacter) ~= nil
+		player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
+	end
+
+	print("swap to camera_entity?")
 	if tonumber(entity) == player_character then
-		warn("swap to camera_entity?")
+		print("swapping")
 		local character_model = world:try_get(entity, CTS.Model)
 		if character_model then
 			camera_target_queue:add(character_model)
 		end
+	else
+		warn("ERROR: target is not player character")
+		warn(tonumber(entity))
+		warn(player_character)
 	end
 end
 
@@ -93,9 +106,9 @@ return function(world: ECR.Registry)
 			return
 		end
 
-		local third_person = world:has(camera_entity, CTS.ThirdPerson)
 		if camera_target then
-			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+			local third_person = world:has(camera_entity, CTS.ThirdPerson)
+			--UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 			CAMERA.FieldOfView = Lerp(CAMERA.FieldOfView, current_fov, math.min(dt * 10, 1))
 			raycastParams.FilterDescendantsInstances = {
 				CollectionService:GetTagged("CameraIgnore"),
@@ -123,40 +136,49 @@ return function(world: ECR.Registry)
 				CAMERA.CFrame = CFrame.new(position) * rotation
 				CAMERA.Focus = CAMERA.CFrame * CFrame.new(0, 0, -20)
 			else
-				if current_camera_viewmodel :: Model then
-					--TODO: figure out why the camera animation plays inverted when looking at negative axis
+				local player_entity_id = PLAYER:GetAttribute("id")
+				local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
+				if player_character then
+					local crouching = world:has(player_character, CTS.Crouching)
+					if current_camera_viewmodel :: Model then
+						--TODO: figure out why the camera animation plays inverted when looking at negative axis
 
-					local vm_root_part = current_camera_viewmodel.PrimaryPart :: BasePart
-					--local vm_root_bone = vm_root_part:FindFirstChild("root") :: Bone
-					--local vm_cam_offset = vm_root_bone:FindFirstChild("camera") :: Bone
-					local vm_cam_offset = current_camera_viewmodel:FindFirstChild("camera_point") :: BasePart
-					--vm sway
-					offset = vm_root_part.CFrame:ToObjectSpace(vm_cam_offset.CFrame)
+						local vm_root_part = current_camera_viewmodel.PrimaryPart :: BasePart
+						--local vm_root_bone = vm_root_part:FindFirstChild("root") :: Bone
+						--local vm_cam_offset = vm_root_bone:FindFirstChild("camera") :: Bone
+						local vm_cam_offset = current_camera_viewmodel:FindFirstChild("camera_point") :: BasePart
+						--vm sway
+						offset = vm_root_part.CFrame:ToObjectSpace(vm_cam_offset.CFrame)
 
-					local root_part = camera_target.PrimaryPart :: BasePart
-					local center = root_part.Position + Vector3.new(0, 1.25, 0)
-					local cframe = (CFrame.new(center) * offset)
-						* CFrame.Angles(0, x, 0)
-						* CFrame.Angles(y, 0, 0)
-						* CFrame.new(0, 0, zoom - 10 * (1 - (CAMERA.FieldOfView / current_fov)))
+						local root_part = camera_target.PrimaryPart :: BasePart
+						local center = root_part.Position
+						current_y = Lerp(current_y, crouching and -0.3 or 1.25, math.min(dt * 10, 1))
 
-					local rotation = cframe - cframe.Position
+						local cframe = (CFrame.new(center) * offset)
+							* CFrame.Angles(0, x, 0)
+							* CFrame.Angles(y, 0, 0)
+							* CFrame.new(0, 0, zoom - 10 * (1 - (CAMERA.FieldOfView / current_fov)))
 
-					CAMERA.CFrame = (CFrame.new(center) * rotation)
-				else
-					--warn("no viewmodel: this should never happen")
-					local root_part = camera_target.PrimaryPart :: BasePart
-					local center = root_part.Position + Vector3.new(0, 1.25, 0)
-					local cframe = CFrame.new(center)
-						* CFrame.Angles(0, x, 0)
-						* CFrame.Angles(y, 0, 0)
-						* CFrame.new(0, 0, zoom - 10 * (1 - (CAMERA.FieldOfView / current_fov)))
+						local rotation = cframe - cframe.Position
 
-					local rotation = cframe - cframe.Position
+						CAMERA.CFrame = (CFrame.new(Vector3.new(center.X, center.Y + current_y, center.Z)) * rotation)
+					else
+						--warn("no viewmodel: this should never happen")
+						local root_part = camera_target.PrimaryPart :: BasePart
+						local center = root_part.Position
+						current_y = Lerp(current_y, crouching and -0.3 or 1.25, math.min(dt * 10, 1))
 
-					CAMERA.CFrame = (CFrame.new(center) * rotation)
+						local cframe = CFrame.new(center)
+							* CFrame.Angles(0, x, 0)
+							* CFrame.Angles(y, 0, 0)
+							* CFrame.new(0, 0, zoom - 10 * (1 - (CAMERA.FieldOfView / current_fov)))
+
+						local rotation = cframe - cframe.Position
+
+						CAMERA.CFrame = (CFrame.new(Vector3.new(center.X, center.Y + current_y, center.Z)) * rotation)
+					end
+					CAMERA.Focus = CAMERA.CFrame * CFrame.new(0, 0, -20)
 				end
-				CAMERA.Focus = CAMERA.CFrame * CFrame.new(0, 0, -20)
 			end
 		else
 			for model in camera_target_queue:iter() do

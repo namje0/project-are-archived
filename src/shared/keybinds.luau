@@ -1,6 +1,8 @@
 local keybinds = {
 	[Enum.KeyCode.Space] = "jump",
 	[Enum.KeyCode.LeftShift] = "sprint",
+	[Enum.KeyCode.LeftControl] = "crouch",
+	[Enum.KeyCode.C] = "crouch",
 	[Enum.KeyCode.E] = "interact",
 	[Enum.KeyCode.F] = "flashlight",
 	[Enum.KeyCode.Q] = "camera",

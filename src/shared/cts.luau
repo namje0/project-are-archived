@@ -8,6 +8,7 @@ return ecr.name({
 	--player
 	PlayerCharacter = ecr.component() :: number,
 	PlayerInput = ecr.component() :: string,
+	PlayerLastAction = ecr.component() :: string,
 
 	--player inventory
 	CurrentItem = ecr.component() :: number,
@@ -45,6 +46,7 @@ return ecr.name({
 	Active = ecr.tag(),
 	Sprinting = ecr.tag(),
 	Crouching = ecr.tag(),
+	LastAction = ecr.component() :: string,
 
 	--player statuses
 	VisorActive = ecr.tag(),

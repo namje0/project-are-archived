@@ -49,46 +49,13 @@ return function(world: ECR.Registry)
 			local root_motor = Instance.new("Motor6D")
 			root_motor.Name = "Root"
 			root_motor.Part0 = root_part
-			root_motor.Part1 = character_model.Torso
-			root_motor.C0 = CFrame.new(0, -0.5, 0)
-			root_motor.Parent = character_model.Torso
+			root_motor.Part1 = character_model.LowerTorso
+			root_motor.C0 = CFrame.new(0, -1.3, 0)
+			root_motor.Parent = character_model.LowerTorso
 
 			for _, v in character_model:GetChildren() do
+				v.Massless = true
 				v.Parent = model
-			end
-
-			if isOwner then
-				root_motor.C0 = CFrame.new(0, -0.5, 0) + (root_part.CFrame.LookVector * -1)
-				local toDelete = {
-					"Visor",
-					"Helmet",
-					"Head",
-					"Left Arm",
-					"Right Arm",
-				}
-
-				--TODO: detect limb/head accessories and hide them. since we have one model atm, just grab them directly
-				for _, v: Instance in model:GetChildren() do
-					if table.find(toDelete, v.Name) then
-						v:Destroy()
-					end
-				end
-			end
-
-			local objects: any = model:FindFirstChild("Objects")
-			if objects then
-				for _, v in objects:GetChildren() do
-					v.CollisionGroup = "PlayerCharacters"
-					v.Massless = true
-
-					v.Position = root_part.Position
-					local object_motor = Instance.new("Motor6D")
-					object_motor.Name = "Object"
-					object_motor.Part0 = root_part
-					object_motor.Part1 = v
-					object_motor.C0 = CFrame.new()
-					object_motor.Parent = v
-				end
 			end
 
 			Debris:AddItem(character_model)

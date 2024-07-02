@@ -1,0 +1,178 @@
+--!strict
+-- services
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+-- constants
+local SHARED = ReplicatedStorage.Shared
+local CAMERA = workspace.CurrentCamera
+local CTS = require("@shared/cts")
+local ECR = require("@packages/ecr")
+local TYPES = require("@shared/types")
+local ASSETS = SHARED:WaitForChild("Assets")
+local ITEMS = ASSETS.Items
+local ITEM_CONFIGS = SHARED.Modules.Items.ItemConfigs
+--local DEFAULT_VM = ITEMS:WaitForChild("Default"):WaitForChild("Viewmodel").Viewmodel
+--local PLAYER_ASSETS = ASSETS.Player
+--local DEFAULT_VM = PLAYER_ASSETS:WaitForChild("default-viewmodel"):WaitForChild("Viewmodel")
+
+local PLAYER = Players.LocalPlayer
+
+--variables
+local viewmodel_requires = {}
+
+local current_viewmodel: Model?
+local current_camera_viewmodel: Model?
+
+local sway_multipler: number = 0.4
+local last_cf: CFrame = CAMERA.CFrame
+local sway: CFrame = CFrame.new()
+local vm_lerp: number = 0
+
+local sin_value: number = 0
+
+local camera_entity: ECR.entity
+
+local viewmodel_queue = ECR.queue()
+
+-- functions
+
+--[[
+	I really don't feel like editing the viewmodel again, if we want to revisit the camera animation we'll do it later. this has already caused me enough pain.
+	Duplicate the viewmodel and remove everything except the rootpart, the root bone and the camera bone.
+	Use this separate 'camera viewmodel' for the camera bone, animating it in Camera.luau. This means we'll need to play the animation twice, one for
+	the actual viewmodel and one for the camera viewmodel
+
+	TODO: pretty sure camera_viewmodel isnt needed, just edit the camera_point on the viewmodel instead
+]]
+local function create_camera_viewmodel(viewmodel: Model)
+	local cam_vm = viewmodel:Clone()
+	cam_vm.Name = "CameraAnimationViewmodel"
+	local root_part = cam_vm.PrimaryPart :: BasePart
+	local root_bone = root_part:FindFirstChild("root") :: Bone
+	local camera_bone = root_bone:FindFirstChild("camera") :: Bone
+	local camera_point = cam_vm:FindFirstChild("camera_point") :: BasePart
+
+	for _, v in cam_vm:GetChildren() do
+		if not v:IsA("AnimationController") and v ~= root_part and v ~= camera_point then
+			v:Destroy()
+		else
+			CollectionService:AddTag(v, "CameraIgnore")
+		end
+	end
+
+	for _, bone in root_bone:GetChildren() do
+		if bone.Name ~= "camera" then
+			bone:Destroy()
+		end
+	end
+
+	camera_point:ClearAllChildren()
+
+	local attachment = Instance.new("Attachment")
+	attachment.Parent = camera_point
+	local constraint = Instance.new("RigidConstraint")
+	constraint.Attachment0 = attachment
+	constraint.Attachment1 = camera_bone
+	constraint.Parent = camera_point
+
+	cam_vm.Parent = CAMERA
+
+	return cam_vm
+end
+
+local function create_viewmodel(vm: Model, world: ECR.Registry)
+	if current_viewmodel or current_camera_viewmodel then
+		warn("Attempted to create viewmodel without deleting existing one.")
+		return
+	end
+
+	--TODO: fix strict typing here
+	local viewmodel = vm:Clone()
+	for _, v in viewmodel:GetChildren() do
+		if v:IsA("BasePart") then
+			CollectionService:AddTag(v, "CameraIgnore")
+			v.CanCollide = false
+		end
+	end
+	viewmodel.Parent = CAMERA
+
+	local camera_viewmodel = create_camera_viewmodel(viewmodel)
+	current_camera_viewmodel = camera_viewmodel :: Model
+	current_viewmodel = viewmodel :: Model
+
+	world:set(camera_entity, CTS.Viewmodel, { viewmodel = viewmodel, camera_viewmodel = camera_viewmodel })
+
+	--test anim, Remove after.
+	--do rmember that the camera viewmodel needs its own identical animation though.
+	--[[local anim = Instance.new("Animation")
+	anim.AnimationId = "rbxassetid://17564141260"
+	anim.Parent = viewmodel
+	local anim_controller = viewmodel:FindFirstChild("AnimationController") :: AnimationController
+	local vm_anim = anim_controller:LoadAnimation(anim)
+
+	local anim_controller2 = camera_viewmodel:FindFirstChild("AnimationController") :: AnimationController
+	local vm_anim2 = anim_controller2:LoadAnimation(anim)
+	task.spawn(function()
+		while true do
+			vm_anim:Play()
+			vm_anim2:Play()
+			task.wait(2)
+		end
+	end)]]
+end
+
+local function destroy_viewmodel()
+	if not current_viewmodel or not current_camera_viewmodel then
+		warn("Attempted to destroy viewmodel when there isnt one.")
+		return
+	end
+
+	current_viewmodel:Destroy()
+	current_viewmodel = nil
+	current_camera_viewmodel:Destroy()
+	current_camera_viewmodel = nil
+end
+
+local function swap_viewmodel(item_name: string, world: ECR.Registry)
+	local item_config = ITEM_CONFIGS:FindFirstChild(item_name, true)
+	if not item_config then
+		warn("item config for " .. item_name .. " not found")
+		return
+	end
+	local item_type = item_config.Parent.Name
+	local item_asset = not "Default" and ITEMS[item_type]:FindFirstChild(item_name) or ITEMS.Default
+	local viewmodel = item_asset:FindFirstChild("Viewmodel").Viewmodel
+
+	if viewmodel then
+		if current_viewmodel then
+			destroy_viewmodel()
+		end
+		create_viewmodel(viewmodel, world)
+	end
+end
+
+local function calc_sine(speed: number, dtr: number) --//for idle sway
+	sin_value += speed * dtr
+	if sin_value > (math.pi * 2) then
+		sin_value = 0
+	end
+	local sine_y = 0.01 * math.sin(2 * sin_value)
+	local sine_z = 0.01 * math.sin(sin_value)
+	local sine_cframe = CFrame.new(sine_z, sine_y, 0)
+	return sine_cframe
+end
+
+return function(world: ECR.Registry)
+	--initial on_add for the camera entity. we'll also set the VM to the 'default' item here
+	world:on_add(CTS.Camera):connect(function(entity: ECR.entity)
+		camera_entity = entity
+		viewmodel_queue:add("Default")
+	end)
+
+	--on_add, on_change, on_remove for items here. swap vms for the selected item. this will be 'Default' at the start.
+
+	return function(dt: number) end
+end :: TYPES.StatefulSystem

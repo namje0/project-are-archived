@@ -10,7 +10,7 @@ local TYPES = require("@shared/types")
 local BASE_MOVE_SPEED = 16
 
 local speed_modifiers: { number } = {
-	Sprinting = 1.5,
+	Sprinting = 1.4,
 	Crouching = 0.5,
 }
 

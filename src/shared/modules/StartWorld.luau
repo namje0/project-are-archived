@@ -10,7 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 -- constants
 local SHARED = ReplicatedStorage.Shared
 local ECR = require("@packages/ecr")
---local GORP = require("@packages/gorp")
+local GORP = require("@packages/gorp-ecr")
 local TYPES = require("@shared/types")
 --[[
 	keep this CTS require here or ECR will error with "cannot use component __, component must be created before registry creation"
@@ -102,19 +102,31 @@ local function start(containers: { TYPES.SystemContainer })
 	end
 
 	--gorp
-	--GORP.names(CTS)
-	--local new_registry = GORP.hook_world(registry)
+	GORP.names(CTS)
+	local new_registry = GORP.hook_world(registry)
 
 	if RunService:IsClient() then
-		--[[local client = GORP.get_client()
+		local client = GORP.get_client()
 		client.gorp_selector()
-		client.enabled(true)]]
+		--client.enabled(true)
+		local gorp_enabled = false
+		UserInputService.InputBegan:Connect(function(input)
+			if input.KeyCode == Enum.KeyCode.F4 then
+				if not gorp_enabled then
+					client.enabled(true)
+					gorp_enabled = true
+				else
+					client.enabled(false)
+					gorp_enabled = false
+				end
+			end
+		end)
 		print("started ecr registry on client")
 	else
 		print("started ecr registry on server")
 	end
 
-	return registry
+	return new_registry
 end
 
 return start

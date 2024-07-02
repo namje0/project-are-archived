@@ -23,7 +23,11 @@ return function(world: ECR.Registry)
 
 			for name, container in component_data do
 				local component = CTS[name]
-				world:set(id, component, container.data)
+				if container.data == "remove" then
+					world:remove(id, component)
+				else
+					world:set(id, component, container.data)
+				end
 			end
 		end
 	end

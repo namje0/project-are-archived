@@ -17,7 +17,15 @@ local GAME_CHAR_STORAGE = GAME_STORAGE:WaitForChild("CharacterStorage")
 local function set_up_character(model: Model)
 	local root_part = model.PrimaryPart :: BasePart
 	root_part.Transparency = 1
+	CollectionService:AddTag(root_part, "CameraIgnore")
 
+	local crouch_box = root_part:FindFirstChild("CrouchBox") :: BasePart
+	if crouch_box then
+		CollectionService:AddTag(crouch_box, "CameraIgnore")
+		crouch_box.Massless = true
+		crouch_box.Transparency = 1
+		crouch_box.CanCollide = false
+	end
 	local controller_manager = Instance.new("ControllerManager")
 	controller_manager.Name = "ControllerManager"
 	controller_manager.Parent = model

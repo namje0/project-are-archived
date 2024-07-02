@@ -44,6 +44,8 @@ local viewmodel_queue = ECR.queue()
 	Duplicate the viewmodel and remove everything except the rootpart, the root bone and the camera bone.
 	Use this separate 'camera viewmodel' for the camera bone, animating it in Camera.luau. This means we'll need to play the animation twice, one for
 	the actual viewmodel and one for the camera viewmodel
+
+	TODO: pretty sure camera_viewmodel isnt needed, just edit the camera_point on the viewmodel instead
 ]]
 local function create_camera_viewmodel(viewmodel: Model)
 	local cam_vm = viewmodel:Clone()
@@ -56,6 +58,8 @@ local function create_camera_viewmodel(viewmodel: Model)
 	for _, v in cam_vm:GetChildren() do
 		if not v:IsA("AnimationController") and v ~= root_part and v ~= camera_point then
 			v:Destroy()
+		else
+			CollectionService:AddTag(v, "CameraIgnore")
 		end
 	end
 
@@ -90,6 +94,7 @@ local function create_viewmodel(vm: Model, world: ECR.Registry)
 	for _, v in viewmodel:GetChildren() do
 		if v:IsA("BasePart") then
 			v.CanCollide = false
+			CollectionService:AddTag(v, "CameraIgnore")
 		end
 	end
 	viewmodel.Parent = CAMERA

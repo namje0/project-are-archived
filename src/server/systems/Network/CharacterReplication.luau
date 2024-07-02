@@ -12,17 +12,22 @@ local CHAR_COMPONENTS = {
 	"Owner",
 	"Active",
 	"ModelType",
+	"Crouching",
+	"Sprinting",
 }
 
 --variables
 local queues = {}
 local added_queues = {}
+local removed_queues = {}
 
 local function init_queues(world: ECR.Registry)
 	for _, component in CHAR_COMPONENTS do
 		local on_changed_queue = ECR.queue(world:on_change(CTS[component]))
 		local on_added_queue = ECR.queue(world:on_add(CTS[component]))
+		local on_removed_queue = ECR.queue(world:on_remove(CTS[component]))
 		added_queues[component] = on_added_queue
+		removed_queues[component] = on_removed_queue
 		queues[component] = on_changed_queue
 	end
 end
@@ -53,6 +58,18 @@ return function(world: ECR.Registry)
 
 				if world:contains(entity_id) then
 					changes[entity_id][key] = { data = new_record }
+				end
+			end
+		end
+
+		for key, queue in removed_queues do
+			for entity_id, _ in queue:iter() do
+				if not changes[entity_id] then
+					changes[entity_id] = {}
+				end
+
+				if world:contains(entity_id) then
+					changes[entity_id][key] = { data = "remove" }
 				end
 			end
 		end

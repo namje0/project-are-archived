@@ -40,6 +40,16 @@ function module.create(self, item)
 		print("deactivate basic")
 	end
 
+	function item_module.activate2()
+		-- called when the item is activated RMB
+		print("activate basic2")
+	end
+
+	function item_module.deactivate2()
+		-- called when then item is deactivated RMB
+		print("deactivate basic2")
+	end
+
 	return item_module
 end
 

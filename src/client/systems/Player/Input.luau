@@ -26,13 +26,11 @@ local MOUSE = INPUT.Mouse
 --local input_end = ECR.queue()
 local params = RaycastParams.new()
 local current_item: Instance? = nil
-
-local free_cursor = false
+local unlocked_mouse = false
 
 UserInputService.MouseIconEnabled = false
 --item highlights
 local function create_highlight(item: Instance)
-	print("create highlight")
 	local highlight = Instance.new("Highlight")
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.Enabled = true
@@ -68,6 +66,9 @@ local function parse_key(world: ECR.Registry, keybind: string, release: boolean)
 		print("loot")
 		--local item_id = current_item:GetAttribute("id")
 		REMOTES.loot_item.fire({ item = current_item })
+	elseif input == "+debug_mode" then
+		UserInputService.MouseIconEnabled = not UserInputService.MouseIconEnabled
+		unlocked_mouse = not unlocked_mouse
 	end
 
 	world:set(player_entity, CTS.PlayerInput, input)
@@ -117,10 +118,12 @@ return function(world: ECR.Registry)
 	end)
 
 	return function()
+		UserInputService.MouseBehavior = unlocked_mouse and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter
+
 		--TODO: performance improvements
-		--local item = CollectionService:GetTagged("Item")
-		--params.FilterDescendantsInstances = { item }
-		--params.FilterType = Enum.RaycastFilterType.Include
+		local item = CollectionService:GetTagged("Item")
+		params.FilterDescendantsInstances = { item }
+		params.FilterType = Enum.RaycastFilterType.Include
 		--detect loot
 		local result = mouse:Raycast(params, LOOT_DISTANCE)
 		if result then
@@ -130,10 +133,10 @@ return function(world: ECR.Registry)
 					destroy_highlight(current_item)
 					current_item = nil
 				end
-				if CollectionService:HasTag(instance, "Item") then
-					create_highlight(instance)
-					current_item = instance
-				end
+				--if CollectionService:HasTag(instance, "Item") then
+				create_highlight(instance)
+				current_item = instance
+				--end
 			end
 		else
 			if current_item then

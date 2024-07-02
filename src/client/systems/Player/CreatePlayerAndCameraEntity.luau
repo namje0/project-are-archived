@@ -21,10 +21,9 @@ return function(world: ECR.Registry)
 		local id: any = packet.id
 		if world:contains(id) then
 			warn("the player entity " .. id .. " already exists, that shouldnt happen!")
-			return
+			break
 		end
 
-		print("the player entity for " .. id .. " has been created")
 		local player_entity = world:create(id)
 		world:add(player_entity, CTS.Player)
 		world:set(player_entity, CTS.Inventory, {
@@ -33,7 +32,7 @@ return function(world: ECR.Registry)
 		})
 		world:set(player_entity, CTS.MaxInventory, 8) --TODO: find player max slot when added
 		print("player id: " .. tostring(player_entity))
-
+		print("the player entity for " .. id .. " has been created")
 		local player_id = PLAYER:GetAttribute("id")
 		if player_id then
 			if player_id == id then

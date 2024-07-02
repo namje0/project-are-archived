@@ -16,8 +16,6 @@ local MAX_SLOTS = 8
 -- functions
 local PlayerService = {}
 
-local test: { number } = {}
-
 --if we want open-world gameplay dont make this local
 local function init_player(player: Player, world: ECR.Registry)
 	print("setting up entities and party for " .. player.Name)
@@ -36,11 +34,11 @@ local function init_player(player: Player, world: ECR.Registry)
 	world:add(character, CTS.Character)
 	world:set(character, CTS.Owner, player)
 	world:set(character, CTS.ModelType, player_model)
-	world:set(player_entity, CTS.PlayerCharacter, character)
 	--REMOTES.create_player_on_client.fire(player, { id = player_entity })
 	REMOTES.create_player_on_client.fire_all({ id = player_entity })
+	print("sending create player request to clients for: " .. player_entity)
 	REMOTES.create_character_on_client.fire_all({ id = character })
-	table.insert(test, player_entity)
+	world:set(player_entity, CTS.PlayerCharacter, character)
 end
 
 local function deploy_player(player: Player, world: ECR.Registry)
@@ -57,7 +55,6 @@ end
 
 function PlayerService:deploy_players(world: ECR.Registry)
 	for _, player in Players:GetPlayers() do
-		print(test)
 		deploy_player(player, world)
 	end
 end

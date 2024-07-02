@@ -1,4 +1,5 @@
 local anims = {
+	idle = "rbxassetid://18195999336",
 	use_item = "rbxassetid://14559565965",
 
 	sprint = "rbxassetid://17562847431",
