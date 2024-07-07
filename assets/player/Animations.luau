@@ -1,26 +1,33 @@
 local anims = {
 	Movement = {
 		Walk = {
-			Forward = "rbxassetid://4510016670",
-			Backward = "rbxassetid://4510018029",
-			Left = "rbxassetid://4510019446",
-			Right = "rbxassetid://4510018917",
-			Idle = "rbxassetid://4510010342",
+			Forward = "rbxassetid://18323971555",
+			Backward = "rbxassetid://18323992093",
+			Left = "rbxassetid://18324157969",
+			Right = "rbxassetid://18324731512",
+			Idle = "rbxassetid://18300223933",
 		},
 		Sprint = {
-			Forward = "rbxassetid://4510258552",
-			Backward = "rbxassetid://4510259104",
-			Left = "rbxassetid://4510259674",
-			Right = "rbxassetid://4510260163",
-			Idle = "rbxassetid://4510010342",
+			Forward = "rbxassetid://18324696030",
+			Backward = "rbxassetid://18324696030",
+			Left = "rbxassetid://18324856476",
+			Right = "rbxassetid://18324845900",
+			Idle = "rbxassetid://18300223933",
 		},
 		Crouch = {
-			Forward = "rbxassetid://18297964005",
-			Backward = "rbxassetid://18297961947",
-			Left = "rbxassetid://18297966737",
-			Right = "rbxassetid://18298316897",
-			Idle = "rbxassetid://18297965267",
+			Forward = "rbxassetid://18340981656",
+			Backward = "rbxassetid://18341335018",
+			Left = "rbxassetid://18340981656",
+			Right = "rbxassetid://18340981656",
+			Idle = "rbxassetid://18314047966",
 		},
+	},
+	Air = {
+		Idle = "rbxassetid://18373080998",
+		Jump = "rbxassetid://18373165649",
+	},
+	Misc = {
+		LootItem = "rbxassetid://18373028610",
 	},
 }
 --[[

@@ -21,7 +21,8 @@ local PLAYER_ANIMATIONS = PLAYER_ASSETS:WaitForChild("Animations")
 --variables
 local speeds = {
 	Walk = 2.3,
-	Sprint = 1.2,
+	Sprint = 1.8,
+	Crouch = 5,
 }
 local characters = {}
 local animations = {
@@ -81,6 +82,25 @@ local function update_movement(local_velocity: Vector3, character: any)
 			else
 				if animation.IsPlaying then
 					animation:Stop(0.1)
+				end
+			end
+		end
+	else
+		for name, animation in pairs(character_animations.Movement) do
+			local state = string.match(name, "^" .. stance .. "_(.+)")
+			if state then
+				if state == "Idle" then
+					if not animation.IsPlaying then
+						animation:Play()
+					end
+				else
+					if animation.IsPlaying then
+						animation:Stop()
+					end
+				end
+			else
+				if animation.IsPlaying then
+					animation:Stop()
 				end
 			end
 		end

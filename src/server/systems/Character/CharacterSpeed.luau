@@ -7,10 +7,10 @@ local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local TYPES = require("@shared/types")
 
-local BASE_MOVE_SPEED = 16
+local BASE_MOVE_SPEED = 14
 
 local speed_modifiers: { number } = {
-	Sprinting = 1.4,
+	Sprinting = 1.5,
 	Crouching = 0.5,
 }
 
