@@ -1,4 +1,6 @@
 --!strict
+--services
+local PLAYERS = game:GetService("Players")
 
 -- constants
 local CTS = require("@shared/cts")
@@ -49,13 +51,23 @@ return function(world: ECR.Registry)
 				end
 
 				if world:contains(entity_id) then
+					--[[local player
+					for _,v in PLAYERS:GetPlayers() do
+						local id = v:GetAttribute("id")
+						if id == tonumber(entity_id) then
+							player = v
+						end
+					end]]
+
 					changes[entity_id][key] = { data = new_record }
 				end
 			end
 		end
 
+		--TODO: see if the changes are only for one player's components, and then do fire_except that player.
+		--If there are multiple players, then continue with fire_all
+
 		if next(changes) then
-			--TODO: possibly make this only fire for the player whose entity has changed
 			REMOTES.player_replication.fire_all({
 				payload = changes,
 			})

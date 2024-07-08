@@ -27,6 +27,8 @@ return function(world: ECR.Registry)
 					world:remove(id, component)
 				else
 					world:set(id, component, container.data)
+					--warn("set character data for " .. id .. "'s component " .. name .. " to: ")
+					--warn(container.data)
 				end
 			end
 		end

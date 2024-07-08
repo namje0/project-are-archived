@@ -14,6 +14,7 @@ local CHAR_COMPONENTS = {
 	"ModelType",
 	"Crouching",
 	"Sprinting",
+	"LastAction",
 }
 
 --variables

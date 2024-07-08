@@ -134,8 +134,8 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
-local events = table.create(12)
-local event_queue: { [number]: { any } } = table.create(12)
+local events = table.create(15)
+local event_queue: { [number]: { any } } = table.create(15)
 event_queue[2] = 0
 event_queue[3] = {}
 event_queue[4] = {}
@@ -143,6 +143,7 @@ event_queue[5] = {}
 event_queue[6] = {}
 event_queue[7] = {}
 event_queue[8] = {}
+event_queue[15] = {}
 reliable.OnClientEvent:Connect(function(buff, inst)
 	incoming_buff = buff
 	incoming_inst = inst
@@ -282,6 +283,37 @@ reliable.OnClientEvent:Connect(function(buff, inst)
 		end
 	end
 end)
+unreliable.OnClientEvent:Connect(function(buff, inst)
+	incoming_buff = buff
+	incoming_inst = inst
+	incoming_read = 0
+	incoming_ipos = 0
+	local id = buffer.readu8(buff, read(1))
+	if id == 15 then
+		local value
+		value = {}
+		value.id = buffer.readu32(incoming_buff, read(4))
+		local axis_alignment = buffer.readu8(incoming_buff, read(1))
+		local pos = Vector3.new(
+			buffer.readf32(incoming_buff, read(4)),
+			buffer.readf32(incoming_buff, read(4)),
+			buffer.readf32(incoming_buff, read(4))
+		)
+		value.angle = CFrame.new(pos) * CFrameSpecialCases[axis_alignment]
+		if events[15] then
+			task.spawn(events[15], value)
+		else
+			table.insert(event_queue[15], value)
+			if #event_queue[15] > 64 then
+				warn(
+					`[ZAP] {#event_queue[15]} events in queue for character_send_look_data. Did you forget to attach a listener?`
+				)
+			end
+		end
+	else
+		error("Unknown event id")
+	end
+end)
 return {
 	player_loaded = {
 		fire = function()
@@ -351,6 +383,49 @@ return {
 				buffer.writeu8(outgoing_buff, outgoing_apos, 1)
 				table.insert(outgoing_inst, value.payload)
 			end
+		end,
+	},
+	character_action_update = {
+		fire = function(value: {
+			payload: unknown?,
+		})
+			alloc(1)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 13)
+			if value.payload == nil then
+				alloc(1)
+				buffer.writeu8(outgoing_buff, outgoing_apos, 0)
+			else
+				alloc(1)
+				buffer.writeu8(outgoing_buff, outgoing_apos, 1)
+				table.insert(outgoing_inst, value.payload)
+			end
+		end,
+	},
+	character_update_look = {
+		fire = function(value: {
+			id: number,
+			angle: CFrame,
+		})
+			local saved = save()
+			load_empty()
+			alloc(1)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 14)
+			alloc(4)
+			buffer.writeu32(outgoing_buff, outgoing_apos, value.id)
+			local axis_alignment = table.find(CFrameSpecialCases, value.angle.Rotation)
+			assert(axis_alignment, "CFrame not aligned to an axis!")
+			alloc(1)
+			buffer.writeu8(outgoing_buff, outgoing_apos, axis_alignment)
+			alloc(4)
+			buffer.writef32(outgoing_buff, outgoing_apos, value.angle.Position.X)
+			alloc(4)
+			buffer.writef32(outgoing_buff, outgoing_apos, value.angle.Position.Y)
+			alloc(4)
+			buffer.writef32(outgoing_buff, outgoing_apos, value.angle.Position.Z)
+			local buff = buffer.create(outgoing_used)
+			buffer.copy(buff, 0, outgoing_buff, 0, outgoing_used)
+			unreliable:FireServer(buff, outgoing_inst)
+			load(saved)
 		end,
 	},
 	start_world_on_client = {
@@ -426,6 +501,18 @@ return {
 				task.spawn(callback, value)
 			end
 			event_queue[8] = {}
+		end,
+	},
+	character_send_look_data = {
+		set_callback = function(callback: ({
+			id: number,
+			angle: CFrame,
+		}) -> ())
+			events[15] = callback
+			for _, value in event_queue[15] do
+				task.spawn(callback, value)
+			end
+			event_queue[15] = {}
 		end,
 	},
 }

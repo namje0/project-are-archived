@@ -50,6 +50,7 @@ end
 function PlayerService:set_up_players(world: ECR.Registry)
 	for _, player in Players:GetPlayers() do
 		init_player(player, world)
+		task.wait(0.1)
 	end
 end
 

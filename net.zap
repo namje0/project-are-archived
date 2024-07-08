@@ -106,5 +106,34 @@ event character_crouch_update = {
     },
 }
 
+event character_action_update = {
+	from: Client,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        payload: unknown 
+    },
+}
+
+--char animation
+event character_update_look = {
+	from: Client,
+	type: Unreliable,
+	call: SingleAsync,
+	data: struct {
+		id: u32,
+        angle: AlignedCFrame,
+    },
+}
+--TODO: make it into number again?
+event character_send_look_data = {
+	from: Server,
+	type: Unreliable,
+	call: SingleAsync,
+	data: struct {
+		id: u32,
+        angle: AlignedCFrame,
+    },
+}
 
 

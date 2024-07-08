@@ -21,12 +21,12 @@ return function(world: ECR.Registry)
 		local id: any = packet.id
 
 		if world:contains(id) then
-			print("the character entity for " .. PLAYER.Name .. " already exists")
+			print("the character entity " .. id .. " for local player " .. PLAYER.Name .. " already exists")
 			continue
 		end
 
 		local character_entity = world:create(id)
-		print("character entity created for " .. PLAYER.Name)
+		print("character entity created for " .. PLAYER.Name .. ": " .. id)
 		world:add(character_entity, CTS.Character)
 	end
 end :: TYPES.System

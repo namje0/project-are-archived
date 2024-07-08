@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 -- constants
+local CHARACTER_MODULE = require("@client/modules/Character")
 local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local INPUT = require("@packages/input")
@@ -64,8 +65,11 @@ local function parse_key(world: ECR.Registry, keybind: string, release: boolean)
 	--do the looting function here.
 	if input == "+interact" and current_item then
 		print("loot")
-		--local item_id = current_item:GetAttribute("id")
-		REMOTES.loot_item.fire({ item = current_item })
+		local character = world:try_get(player_entity, CTS.PlayerCharacter)
+		if character then
+			CHARACTER_MODULE.change_action(character, world, "LootItem")
+			REMOTES.loot_item.fire({ item = current_item })
+		end
 	elseif input == "+debug_mode" then
 		UserInputService.MouseIconEnabled = not UserInputService.MouseIconEnabled
 		unlocked_mouse = not unlocked_mouse

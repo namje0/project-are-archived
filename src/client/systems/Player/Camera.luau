@@ -79,6 +79,7 @@ return function(world: ECR.Registry)
 		swap_camera(world, entity)
 	end)
 	world:on_add(CTS.Active):connect(function(entity, _)
+		warn("Camera: Character now active")
 		swap_camera(world, entity)
 	end)
 

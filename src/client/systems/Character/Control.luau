@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 -- constants
+local CHARACTER_MODULE = require("@client/modules/Character")
 local CAMERA = workspace.CurrentCamera
 local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
@@ -121,6 +122,7 @@ return function(world: ECR.Registry)
 	local keyboard = KEYBOARD.new()
 
 	world:on_add(CTS.Active):connect(function(entity, _)
+		warn("Control: Character now active")
 		add_character(world, entity)
 	end)
 	world:on_add(CTS.PlayerInput):connect(function(_, input: string)
@@ -145,13 +147,15 @@ return function(world: ECR.Registry)
 					if crouching then
 						continue
 					end
-					local ground_sensor = controller_manager.GroundSensor :: ControllerPartSensor
-					if not ground_sensor then
-						continue
-					end
-					if ground_sensor.SensedPart then
+
+					if CHARACTER_MODULE.grounded(model) then
 						local dir = controller_manager.MovingDirection
 						root_part:ApplyImpulse(Vector3.new(0, 40 * root_part.Mass, 0) * Vector3.new(dir.X, 1, dir.Z))
+					end
+					local player_entity_id = PLAYER:GetAttribute("id")
+					local character_entity_id = world:try_get(player_entity_id, CTS.PlayerCharacter)
+					if character_entity_id then
+						CHARACTER_MODULE.change_action(character_entity_id, world, "Jump")
 					end
 				elseif key:match("sprint") then
 					if not release then

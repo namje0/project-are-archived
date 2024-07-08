@@ -21,6 +21,7 @@ function StartService:init()
 		print(player.Name .. " has loaded in")
 		if playersLoaded == playersNeeded then
 			print("all players in, start")
+			task.wait(2)
 			GAME_SERVICE:start_game()
 		end
 	end)

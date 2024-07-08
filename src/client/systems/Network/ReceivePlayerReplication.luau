@@ -16,6 +16,8 @@ local PLAYER = Players.LocalPlayer
 local player_replication = ECR.queue()
 
 REMOTES.player_replication.set_callback(function(packet)
+	warn("player packet recieved for " .. PLAYER.Name)
+	warn(packet)
 	player_replication:add(packet)
 end)
 
