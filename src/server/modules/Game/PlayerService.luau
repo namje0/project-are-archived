@@ -42,7 +42,7 @@ local function init_player(player: Player, world: ECR.Registry)
 end
 
 local function deploy_player(player: Player, world: ECR.Registry)
-	local player_entity = player:GetAttribute("id")
+	local player_entity = player:GetAttribute("id") :: number
 	local character_entity = world:try_get(player_entity, CTS.PlayerCharacter) :: number
 	world:add(character_entity, CTS.Active)
 end

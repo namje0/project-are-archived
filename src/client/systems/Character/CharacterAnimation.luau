@@ -29,7 +29,7 @@ local local_model: Model
 local speeds = {
 	Walk = 2.3,
 	Sprint = 1.8,
-	Crouch = 5,
+	Crouch = 4,
 }
 local characters = {}
 local animations = {
@@ -39,6 +39,7 @@ local animations = {
 		Crouch = {},
 	},
 	Air = {},
+	Misc = {},
 }
 
 local function init_animations()
@@ -60,6 +61,14 @@ local function init_animations()
 			animation.Name = air
 			animation.AnimationId = anim
 			animations.Air[air] = animation
+		end
+
+		local misc_anims = anim_data.Misc
+		for misc, anim in misc_anims do
+			local animation = Instance.new("Animation")
+			animation.Name = misc
+			animation.AnimationId = anim
+			animations.Misc[misc] = animation
 		end
 	end
 end
@@ -124,10 +133,18 @@ local function update_movement(local_velocity: Vector3, character: any)
 end
 
 --TODO: type to character_animation table
-local function play_action(character: any, action: string) end
+local function play_action(character: any, action: string)
+	print("play " .. action .. " animation for " .. character.model.Name)
+	local character_animations = character.animations
+	if action == "LootItem" then
+		character_animations.Misc.LootItem:Play()
+	elseif action == "Jump" then
+		character_animations.Air.Jump:Play()
+	end
+end
 
 local function add_character(world: ECR.Registry, entity: ECR.entity)
-	local player_entity_id = PLAYER:GetAttribute("id")
+	local player_entity_id = PLAYER:GetAttribute("id") :: number
 	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
 
 	if not player_character then
@@ -155,7 +172,7 @@ return function(world: ECR.Registry)
 
 	world:on_change(CTS.LastAction):connect(function(character, value)
 		if characters[character] then
-			print("LastAction for " .. character .. ": " .. value)
+			play_action(characters[character], value)
 		end
 	end)
 
@@ -230,6 +247,7 @@ return function(world: ECR.Registry)
 					animations = {
 						Movement = {},
 						Air = {},
+						Misc = {},
 					},
 				}
 
@@ -244,15 +262,22 @@ return function(world: ECR.Registry)
 				end
 
 				local air_anims = animations.Air
-				for air_anim, anim in air_anims :: any do
+				for air_anim, _ in air_anims :: any do
 					characters[entity_id].animations.Air[air_anim] = animator:LoadAnimation(animations.Air[air_anim])
+				end
+
+				local misc_anims = animations.Misc
+				for misc_anim, _ in misc_anims :: any do
+					characters[entity_id].animations.Misc[misc_anim] =
+						animator:LoadAnimation(animations.Misc[misc_anim])
 				end
 				warn(characters[entity_id])
 			end
 		end
 
 		--update camera for other players
-		if os.clock() - last_look_update >= 0.25 and local_model then
+		--TODO: disable in singleplayer
+		if os.clock() - last_look_update >= 0.3 and local_model then
 			--if alive then
 			local local_root_part = local_model.PrimaryPart :: any
 			if local_root_part then
@@ -278,12 +303,12 @@ return function(world: ECR.Registry)
 			local waist_c0 = info.look_c0.waist
 			local angle = info.look_goal
 			--if alive then
+			--TODO: make into Transform?
 			waist.C0 = waist.C0:Lerp(waist_c0 * CFrame.Angles(angle.Y * 0.3, 0, 0), math.min(dt * 6, 1))
 			neck.C0 = neck.C0:Lerp(neck_c0 * CFrame.Angles(angle.Y, 0, 0), math.min(dt * 6, 1))
 
 			if CHARACTER_MODULE.grounded_ray(model) then
 				if character_animations.Air.Idle.IsPlaying then
-					warn("stop aerial")
 					character_animations.Air.Idle:Stop()
 				end
 
@@ -296,8 +321,12 @@ return function(world: ECR.Registry)
 				local local_velocity = root_part.CFrame:VectorToObjectSpace(velocity)
 				update_movement(local_velocity, info)
 			else
+				for _, animation in pairs(character_animations.Movement) do
+					if animation.IsPlaying then
+						animation:Stop()
+					end
+				end
 				if not character_animations.Air.Idle.IsPlaying then
-					warn("play aerial animation")
 					character_animations.Air.Idle:Play()
 				end
 			end

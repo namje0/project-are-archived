@@ -11,7 +11,7 @@ local crouch_queue = ECR.queue()
 
 return function(world: ECR.Registry)
 	REMOTES.character_sprint_update.set_callback(function(player, packet)
-		local player_entity_id: number = player:GetAttribute("id")
+		local player_entity_id: number = player:GetAttribute("id") :: number
 		local character_entity = world:try_get(player_entity_id, CTS.PlayerCharacter) :: number
 		local sprint: boolean = packet.payload :: boolean
 		local package: { id: number, bool: boolean } = { id = character_entity, bool = sprint }
@@ -19,7 +19,7 @@ return function(world: ECR.Registry)
 	end)
 
 	REMOTES.character_crouch_update.set_callback(function(player, packet)
-		local player_entity_id: number = player:GetAttribute("id")
+		local player_entity_id: number = player:GetAttribute("id") :: number
 		local character_entity = world:try_get(player_entity_id, CTS.PlayerCharacter) :: number
 		local crouch: boolean = packet.payload :: boolean
 		local package: { id: number, bool: boolean } = { id = character_entity, bool = crouch }
@@ -54,8 +54,6 @@ return function(world: ECR.Registry)
 						root_part.Transparency = 1
 						root_part.CanCollide = false
 						crouch_box.CanCollide = true
-
-						print("start crouching")
 					else
 						world:remove(character, CTS.Crouching)
 

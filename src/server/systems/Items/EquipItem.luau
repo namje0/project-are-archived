@@ -8,7 +8,7 @@ local TYPES = require("@shared/types")
 
 local function equip_item(world: ECR.Registry, player: Player, item: ECR.entity)
 	print("equipping item " .. item .. " for " .. player.Name)
-	local player_id = player:GetAttribute("id")
+	local player_id = player:GetAttribute("id") :: number
 	world:set(player_id, CTS.CurrentItem, item)
 end
 

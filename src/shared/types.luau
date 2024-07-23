@@ -2,7 +2,7 @@
 --constants
 local ECR = require("@packages/ecr")
 
-export type Viewmodel = { viewmodel: Model, camera_viewmodel: Model }
+export type Viewmodel = { viewmodel: Model?, camera_viewmodel: Model?, item_name: string? }
 export type Inventory = { amount_of_items: number, items: { number } }
 export type InventorySlots = { [number]: number }
 

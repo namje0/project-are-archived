@@ -11,7 +11,7 @@ local LOOT_DISTANCE = 7.5
 --local loot_queue = ECR.queue()
 --TODO: probably move this to its own module, once we set the player's inventory on game start to what they had equipped before going in
 local function add_item(world: ECR.Registry, player: Player, player_entity: number, item: Instance)
-	local item_id = item:GetAttribute("id")
+	local item_id = item:GetAttribute("id") :: number
 	if world:try_get(item_id, CTS.ItemOwner) then
 		local owner = world:try_get(item_id, CTS.ItemOwner) :: Player
 		warn("ERROR: Item " .. item_id .. " already has an owner: " .. owner.Name)
@@ -36,7 +36,7 @@ return function(world: ECR.Registry)
 	REMOTES.loot_item.set_callback(function(player, packet)
 		local item = packet.item :: BasePart
 
-		local player_entity = player:GetAttribute("id")
+		local player_entity = player:GetAttribute("id") :: number
 		local character = world:try_get(player_entity, CTS.PlayerCharacter)
 		if character then
 			local character_model = world:try_get(character, CTS.Model) :: Model

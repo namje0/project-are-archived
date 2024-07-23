@@ -57,7 +57,7 @@ local function parse_key(world: ECR.Registry, keybind: string, release: boolean)
 	if not keybind then
 		return
 	end
-	local player_entity = PLAYER:GetAttribute("id")
+	local player_entity = PLAYER:GetAttribute("id") :: number
 	local input = release and "-" .. keybind or "+" .. keybind
 
 	--print(input)

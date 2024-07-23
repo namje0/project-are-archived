@@ -13,7 +13,7 @@ local playersNeeded = 0
 local StartService = {}
 
 --TODO: find the amount of players who are in the lobby and change PlayersNeeded to it; right now set it to 1, since we're testing singleplayer ATM
-playersNeeded = 2
+playersNeeded = 1
 
 function StartService:init()
 	REMOTES.player_loaded.set_callback(function(player: Player)
@@ -21,7 +21,7 @@ function StartService:init()
 		print(player.Name .. " has loaded in")
 		if playersLoaded == playersNeeded then
 			print("all players in, start")
-			task.wait(2)
+			task.wait(1)
 			GAME_SERVICE:start_game()
 		end
 	end)

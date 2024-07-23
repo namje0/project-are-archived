@@ -38,7 +38,7 @@ local function ZoomSensitivity()
 end
 
 local function swap_camera(world: ECR.Registry, entity)
-	local player_entity_id = PLAYER:GetAttribute("id")
+	local player_entity_id = PLAYER:GetAttribute("id") :: number
 	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
 
 	if not player_character then
@@ -137,7 +137,7 @@ return function(world: ECR.Registry)
 				CAMERA.CFrame = CFrame.new(position) * rotation
 				CAMERA.Focus = CAMERA.CFrame * CFrame.new(0, 0, -20)
 			else
-				local player_entity_id = PLAYER:GetAttribute("id")
+				local player_entity_id = PLAYER:GetAttribute("id") :: number
 				local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
 				if player_character then
 					local crouching = world:has(player_character, CTS.Crouching)

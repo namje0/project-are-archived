@@ -10,7 +10,7 @@ local action_queue = ECR.queue()
 
 return function(world: ECR.Registry)
 	REMOTES.character_action_update.set_callback(function(player, packet)
-		local player_entity_id: number = player:GetAttribute("id")
+		local player_entity_id: number = player:GetAttribute("id") :: number
 		local character_entity = world:try_get(player_entity_id, CTS.PlayerCharacter) :: number
 		local action: string = packet.payload :: string
 		local package: { id: number, action: string } = { id = character_entity, action = action }

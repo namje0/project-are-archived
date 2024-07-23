@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 
 -- constants
 local SHARED = ReplicatedStorage.Shared
+local CHARACTER_MODULE = require("@client/modules/Character")
 local CAMERA = workspace.CurrentCamera
 local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
@@ -14,165 +15,274 @@ local TYPES = require("@shared/types")
 local ASSETS = SHARED:WaitForChild("Assets")
 local ITEMS = ASSETS.Items
 local ITEM_CONFIGS = SHARED.Modules.Items.ItemConfigs
---local DEFAULT_VM = ITEMS:WaitForChild("Default"):WaitForChild("Viewmodel").Viewmodel
---local PLAYER_ASSETS = ASSETS.Player
---local DEFAULT_VM = PLAYER_ASSETS:WaitForChild("default-viewmodel"):WaitForChild("Viewmodel")
-
 local PLAYER = Players.LocalPlayer
 
 --variables
 local viewmodel_requires = {}
-
+local viewmodel_to_cleanup = {}
+local current_vm_animations: any
+local current_cam_vm_animations: any
 local current_viewmodel: Model?
 local current_camera_viewmodel: Model?
-
-local sway_multipler: number = 0.4
-local last_cf: CFrame = CAMERA.CFrame
-local sway: CFrame = CFrame.new()
-local vm_lerp: number = 0
-
-local sin_value: number = 0
-
-local camera_entity: ECR.entity
-
+local speeds = {
+	Walk = 1,
+	Sprint = 1,
+	Crouch = 1,
+}
+local player_model: Model?
+local current_stance: string = "Walk"
 local viewmodel_queue = ECR.queue()
 
 -- functions
+local function init(world: ECR.Registry)
+	local player_entity_id = PLAYER:GetAttribute("id") :: number
+	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter) :: number
 
---[[
-	I really don't feel like editing the viewmodel again, if we want to revisit the camera animation we'll do it later. this has already caused me enough pain.
-	Duplicate the viewmodel and remove everything except the rootpart, the root bone and the camera bone.
-	Use this separate 'camera viewmodel' for the camera bone, animating it in Camera.luau. This means we'll need to play the animation twice, one for
-	the actual viewmodel and one for the camera viewmodel
-
-	TODO: pretty sure camera_viewmodel isnt needed, just edit the camera_point on the viewmodel instead
-]]
-local function create_camera_viewmodel(viewmodel: Model)
-	local cam_vm = viewmodel:Clone()
-	cam_vm.Name = "CameraAnimationViewmodel"
-	local root_part = cam_vm.PrimaryPart :: BasePart
-	local root_bone = root_part:FindFirstChild("root") :: Bone
-	local camera_bone = root_bone:FindFirstChild("camera") :: Bone
-	local camera_point = cam_vm:FindFirstChild("camera_point") :: BasePart
-
-	for _, v in cam_vm:GetChildren() do
-		if not v:IsA("AnimationController") and v ~= root_part and v ~= camera_point then
-			v:Destroy()
-		else
-			CollectionService:AddTag(v, "CameraIgnore")
-		end
+	if not player_character then
+		repeat
+			task.wait()
+		until world:try_get(player_entity_id, CTS.PlayerCharacter) ~= nil
+		player_character = world:try_get(player_entity_id, CTS.PlayerCharacter) :: number
 	end
-
-	for _, bone in root_bone:GetChildren() do
-		if bone.Name ~= "camera" then
-			bone:Destroy()
-		end
-	end
-
-	camera_point:ClearAllChildren()
-
-	local attachment = Instance.new("Attachment")
-	attachment.Parent = camera_point
-	local constraint = Instance.new("RigidConstraint")
-	constraint.Attachment0 = attachment
-	constraint.Attachment1 = camera_bone
-	constraint.Parent = camera_point
-
-	cam_vm.Parent = CAMERA
-
-	return cam_vm
+	player_model = world:try_get(player_character, CTS.Model)
 end
 
-local function create_viewmodel(vm: Model, world: ECR.Registry)
-	if current_viewmodel or current_camera_viewmodel then
-		warn("Attempted to create viewmodel without deleting existing one.")
+local function register_animations(vm_animations: any, animator: Animator)
+	local animation_table = {
+		Main = {},
+		Movement = {},
+	}
+	warn(vm_animations)
+
+	local movement_anims = vm_animations.Movement
+	for anim_name, anim in movement_anims do
+		local animation = Instance.new("Animation")
+		animation.Name = anim_name
+		animation.AnimationId = anim
+		table.insert(viewmodel_to_cleanup, animation)
+		--TODO: cleanup the loaded_anim on swap (optional?)
+		local loaded_anim = animator:LoadAnimation(animation)
+		animation_table.Movement[anim_name] = loaded_anim
+	end
+
+	local main_anims = vm_animations.Main
+	for anim_name, anim in main_anims do
+		local animation = Instance.new("Animation")
+		animation.Name = anim_name
+		animation.AnimationId = anim
+		table.insert(viewmodel_to_cleanup, animation)
+		--TODO: cleanup the loaded_anim on swap (optional?)
+		local loaded_anim = animator:LoadAnimation(animation)
+		animation_table.Main[anim_name] = loaded_anim
+	end
+
+	warn("anim table for vm:")
+	warn(animation_table)
+	return animation_table
+end
+
+local function swap_viewmodel(vm_table: TYPES.Viewmodel, world: ECR.Registry)
+	local viewmodel = vm_table.viewmodel
+	local camera_viewmodel = vm_table.camera_viewmodel
+	local item_name = vm_table.item_name :: string
+
+	if not viewmodel or not camera_viewmodel then
+		warn("ERROR: no viewmodel/camera viewmodel found!")
 		return
 	end
 
-	--TODO: fix strict typing here
-	local viewmodel = vm:Clone()
-	for _, v in viewmodel:GetChildren() do
-		if v:IsA("BasePart") then
-			CollectionService:AddTag(v, "CameraIgnore")
-			v.CanCollide = false
-		end
+	for _, v in viewmodel_to_cleanup do
+		v:Destroy()
 	end
-	viewmodel.Parent = CAMERA
+	viewmodel_to_cleanup = {}
+	current_vm_animations = {}
+	current_cam_vm_animations = {}
 
-	local camera_viewmodel = create_camera_viewmodel(viewmodel)
-	current_camera_viewmodel = camera_viewmodel :: Model
-	current_viewmodel = viewmodel :: Model
+	local vm_animation_controller = viewmodel:FindFirstChild("AnimationController")
+	local camera_animation_controller = camera_viewmodel:FindFirstChild("AnimationController")
 
-	world:set(camera_entity, CTS.Viewmodel, { viewmodel = viewmodel, camera_viewmodel = camera_viewmodel })
+	local animator = Instance.new("Animator")
+	animator.Parent = vm_animation_controller
 
-	--test anim, Remove after.
-	--do rmember that the camera viewmodel needs its own identical animation though.
-	--[[local anim = Instance.new("Animation")
-	anim.AnimationId = "rbxassetid://17564141260"
-	anim.Parent = viewmodel
-	local anim_controller = viewmodel:FindFirstChild("AnimationController") :: AnimationController
-	local vm_anim = anim_controller:LoadAnimation(anim)
+	local camera_animator = Instance.new("Animator")
+	camera_animator.Parent = camera_animation_controller
 
-	local anim_controller2 = camera_viewmodel:FindFirstChild("AnimationController") :: AnimationController
-	local vm_anim2 = anim_controller2:LoadAnimation(anim)
-	task.spawn(function()
-		while true do
-			vm_anim:Play()
-			vm_anim2:Play()
-			task.wait(2)
-		end
-	end)]]
-end
+	current_viewmodel = viewmodel
+	current_camera_viewmodel = camera_viewmodel
 
-local function destroy_viewmodel()
-	if not current_viewmodel or not current_camera_viewmodel then
-		warn("Attempted to destroy viewmodel when there isnt one.")
-		return
-	end
-
-	current_viewmodel:Destroy()
-	current_viewmodel = nil
-	current_camera_viewmodel:Destroy()
-	current_camera_viewmodel = nil
-end
-
-local function swap_viewmodel(item_name: string, world: ECR.Registry)
+	--require and cache the VMAnimations
 	local item_config = ITEM_CONFIGS:FindFirstChild(item_name, true)
 	if not item_config then
 		warn("item config for " .. item_name .. " not found")
 		return
 	end
-	local item_type = item_config.Parent.Name
-	local item_asset = not "Default" and ITEMS[item_type]:FindFirstChild(item_name) or ITEMS.Default
-	local viewmodel = item_asset:FindFirstChild("Viewmodel").Viewmodel
-
-	if viewmodel then
-		if current_viewmodel then
-			destroy_viewmodel()
+	if not viewmodel_requires[item_name] then
+		local anim_config = item_config:FindFirstChild("VMAnimations")
+		if anim_config then
+			local vm_animations = require(anim_config) :: any
+			viewmodel_requires[item_name] = vm_animations
 		end
-		create_viewmodel(viewmodel, world)
+	end
+	current_vm_animations = register_animations(viewmodel_requires[item_name], animator)
+	current_cam_vm_animations = register_animations(viewmodel_requires[item_name], camera_animator)
+	print("loaded vm animations for " .. item_name)
+end
+
+local function play_anim(category: string, anim_name: string, override: boolean)
+	if not override then
+		if not current_vm_animations[category][anim_name].IsPlaying then
+			current_vm_animations[category][anim_name]:Play()
+			current_cam_vm_animations[category][anim_name]:Play()
+		end
+	else
+		current_vm_animations[category][anim_name]:Play()
+		current_cam_vm_animations[category][anim_name]:Play()
 	end
 end
 
-local function calc_sine(speed: number, dtr: number) --//for idle sway
-	sin_value += speed * dtr
-	if sin_value > (math.pi * 2) then
-		sin_value = 0
+local function stop_anim(category: string, anim_name: string, fade: number)
+	fade = 0 and 0.1 or fade
+	if current_vm_animations[category][anim_name].IsPlaying then
+		current_vm_animations[category][anim_name]:Stop(fade)
+		current_cam_vm_animations[category][anim_name]:Stop(fade)
 	end
-	local sine_y = 0.01 * math.sin(2 * sin_value)
-	local sine_z = 0.01 * math.sin(sin_value)
-	local sine_cframe = CFrame.new(sine_z, sine_y, 0)
-	return sine_cframe
+end
+
+--TODO: type to character_animation table
+local function play_action(action: string)
+	print("play " .. action .. " animation for viewmodel")
+	if action == "LootItem" then
+		play_anim("Main", "LootItem", true)
+	end
+end
+
+local function update_movement(local_velocity: Vector3)
+	local speed = local_velocity.Magnitude
+
+	if speed > 1 then
+		for name, animation in pairs(current_vm_animations.Movement) do
+			if name == "Idle" then
+				if animation.IsPlaying then
+					stop_anim("Movement", name, 0)
+				end
+			else
+				if name == current_stance then
+					if speeds[current_stance] then
+						animation:AdjustSpeed(math.max(speeds[current_stance] * (speed / 20), 0.1))
+					end
+					if not animation.IsPlaying then
+						animation:Play()
+					end
+				else
+					if animation.IsPlaying then
+						stop_anim("Movement", name, 0)
+					end
+				end
+			end
+		end
+	else
+		for name, animation in pairs(current_vm_animations.Movement) do
+			if name == "Idle" then
+				if not animation.IsPlaying then
+					play_anim("Movement", name, false)
+				end
+			else
+				if animation.IsPlaying then
+					stop_anim("Movement", name, 0)
+				end
+			end
+		end
+	end
 end
 
 return function(world: ECR.Registry)
-	--initial on_add for the camera entity. we'll also set the VM to the 'default' item here
-	world:on_add(CTS.Camera):connect(function(entity: ECR.entity)
-		camera_entity = entity
-		viewmodel_queue:add("Default")
+	--init model
+	world:on_add(CTS.Active):connect(function()
+		warn("VM Animation: Character now active")
+		init(world)
 	end)
 
-	--on_add, on_change, on_remove for items here. swap vms for the selected item. this will be 'Default' at the start.
+	world:on_add(CTS.Viewmodel):connect(function(_, table: TYPES.Viewmodel)
+		viewmodel_queue:add(table)
+	end)
 
-	return function(dt: number) end
+	world:on_change(CTS.Viewmodel):connect(function(_, table: TYPES.Viewmodel)
+		if table.viewmodel ~= nil then
+			viewmodel_queue:add(table)
+		end
+	end)
+
+	--play actions here
+	world:on_add(CTS.LastAction):connect(function(character, value)
+		local model = world:try_get(character, CTS.Model)
+		if model == player_model then
+			play_action(value)
+		end
+	end)
+
+	world:on_change(CTS.LastAction):connect(function(character, value)
+		local model = world:try_get(character, CTS.Model)
+		if model == player_model then
+			play_action(value)
+		end
+	end)
+
+	world:on_add(CTS.Crouching):connect(function(character)
+		local model = world:try_get(character, CTS.Model)
+		if model == player_model then
+			current_stance = "Crouch"
+		end
+	end)
+
+	world:on_remove(CTS.Crouching):connect(function(character)
+		local model = world:try_get(character, CTS.Model)
+		if model == player_model then
+			current_stance = "Walk"
+		end
+	end)
+
+	world:on_add(CTS.Sprinting):connect(function(character)
+		local model = world:try_get(character, CTS.Model)
+		if model == player_model then
+			current_stance = "Sprint"
+		end
+	end)
+
+	world:on_remove(CTS.Sprinting):connect(function(character)
+		local model = world:try_get(character, CTS.Model)
+		if model == player_model then
+			current_stance = "Walk"
+		end
+	end)
+
+	return function(dt: number)
+		for viewmodel in viewmodel_queue:iter() do
+			swap_viewmodel(viewmodel, world)
+		end
+
+		if not current_viewmodel or not player_model then
+			warn("no viewmodel or playermodel - animation")
+			return
+		end
+		if CHARACTER_MODULE.grounded(player_model) then
+			--[[if current_vm_animations.AirIdle.IsPlaying then
+				current_vm_animations.AirIdle:Stop()
+			end]]
+
+			local root_part = player_model.PrimaryPart :: BasePart
+			local velocity = Vector3.new(
+				root_part.AssemblyLinearVelocity.X,
+				root_part.AssemblyLinearVelocity.Y,
+				root_part.AssemblyLinearVelocity.Z
+			)
+			local local_velocity = root_part.CFrame:VectorToObjectSpace(velocity)
+			update_movement(local_velocity)
+		else
+			for name, animation in pairs(current_vm_animations.Movement) do
+				if animation.IsPlaying then
+					stop_anim("Movement", name, 0)
+				end
+			end
+		end
+	end
 end :: TYPES.StatefulSystem

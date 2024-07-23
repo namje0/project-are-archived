@@ -21,8 +21,6 @@ local ITEM_CONFIGS = SHARED.Modules.Items.ItemConfigs
 local PLAYER = Players.LocalPlayer
 
 --variables
-local viewmodel_requires = {}
-
 local current_viewmodel: Model?
 local current_camera_viewmodel: Model?
 
@@ -83,7 +81,7 @@ local function create_camera_viewmodel(viewmodel: Model)
 	return cam_vm
 end
 
-local function create_viewmodel(vm: Model, world: ECR.Registry)
+local function create_viewmodel(vm: Model, world: ECR.Registry, item_name: string)
 	if current_viewmodel or current_camera_viewmodel then
 		warn("Attempted to create viewmodel without deleting existing one.")
 		return
@@ -103,28 +101,23 @@ local function create_viewmodel(vm: Model, world: ECR.Registry)
 	current_camera_viewmodel = camera_viewmodel :: Model
 	current_viewmodel = viewmodel :: Model
 
-	world:set(camera_entity, CTS.Viewmodel, { viewmodel = viewmodel, camera_viewmodel = camera_viewmodel })
+	--set the player's skin tone and arm texture. Grab from cosmetics later, set to default for now
+	local arms = viewmodel:FindFirstChild("arm") :: MeshPart
+	arms.Color = Color3.fromRGB(245, 205, 48)
+	local existing_texture = arms:FindFirstChild("texture")
+	if existing_texture then
+		existing_texture:Destroy()
+	end
+	--TODO: make arm texture surfaceappearances their own category in the assets; you cant write to them eediat
 
-	--test anim, Remove after.
-	--do rmember that the camera viewmodel needs its own identical animation though.
-	--[[local anim = Instance.new("Animation")
-	anim.AnimationId = "rbxassetid://17564141260"
-	anim.Parent = viewmodel
-	local anim_controller = viewmodel:FindFirstChild("AnimationController") :: AnimationController
-	local vm_anim = anim_controller:LoadAnimation(anim)
-
-	local anim_controller2 = camera_viewmodel:FindFirstChild("AnimationController") :: AnimationController
-	local vm_anim2 = anim_controller2:LoadAnimation(anim)
-	task.spawn(function()
-		while true do
-			vm_anim:Play()
-			vm_anim2:Play()
-			task.wait(2)
-		end
-	end)]]
+	world:set(
+		camera_entity,
+		CTS.Viewmodel,
+		{ viewmodel = viewmodel, camera_viewmodel = camera_viewmodel, item_name = item_name }
+	)
 end
 
-local function destroy_viewmodel()
+local function destroy_viewmodel(world: ECR.Registry)
 	if not current_viewmodel or not current_camera_viewmodel then
 		warn("Attempted to destroy viewmodel when there isnt one.")
 		return
@@ -134,6 +127,9 @@ local function destroy_viewmodel()
 	current_viewmodel = nil
 	current_camera_viewmodel:Destroy()
 	current_camera_viewmodel = nil
+
+	world:set(camera_entity, CTS.Viewmodel, { viewmodel = nil, camera_viewmodel = nil, item_name = nil })
+	print("destroyed viewmodel")
 end
 
 local function swap_viewmodel(item_name: string, world: ECR.Registry)
@@ -143,15 +139,19 @@ local function swap_viewmodel(item_name: string, world: ECR.Registry)
 		return
 	end
 	local item_type = item_config.Parent.Name
-	local item_asset = not "Default" and ITEMS[item_type]:FindFirstChild(item_name) or ITEMS.Default
-	local viewmodel = item_asset:FindFirstChild("Viewmodel").Viewmodel
+	local vm_asset = item_name ~= "Default" and ITEMS[item_type]:FindFirstChild(item_name).Viewmodel
+		or ITEMS.Default.Viewmodel
+	local viewmodel = vm_asset:FindFirstChild("Viewmodel")
 
 	if viewmodel then
 		if current_viewmodel then
-			destroy_viewmodel()
+			destroy_viewmodel(world)
 		end
-		create_viewmodel(viewmodel, world)
+		create_viewmodel(viewmodel, world, item_name)
+	else
+		warn("ERROR: AHHHH")
 	end
+	print("swapped viewmodel to " .. item_name)
 end
 
 local function calc_sine(speed: number, dtr: number) --//for idle sway
@@ -173,6 +173,17 @@ return function(world: ECR.Registry)
 	end)
 
 	--on_add, on_change, on_remove for items here. swap vms for the selected item. this will be 'Default' at the start.
+	world:on_add(CTS.CurrentItem):connect(function(entity: ECR.entity, item: number)
+		local local_player_id = PLAYER:GetAttribute("id") :: number
+		if local_player_id == tonumber(entity) then
+			local item_name = world:try_get(item, CTS.ItemIntName)
+			if not item_name then
+				warn("error: item int name not found for item " .. item)
+				return
+			end
+			viewmodel_queue:add(item_name)
+		end
+	end)
 
 	return function(dt: number)
 		for model in viewmodel_queue:iter() do

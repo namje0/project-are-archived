@@ -70,7 +70,7 @@ end
 
 local function update_slots(world: ECR.Registry, new_max_slots: number)
 	local slots
-	local player_id = PLAYER:GetAttribute("id")
+	local player_id = PLAYER:GetAttribute("id") :: number
 	local inv_slots = world:try_get(player_id, CTS.InventorySlots)
 	if inv_slots then
 		slots = inv_slots
@@ -87,7 +87,7 @@ local function update_slots(world: ECR.Registry, new_max_slots: number)
 end
 
 local function equip_slot(world: ECR.Registry, slot: number)
-	local player_id = PLAYER:GetAttribute("id")
+	local player_id = PLAYER:GetAttribute("id") :: number
 	local inv_slots = world:try_get(player_id, CTS.InventorySlots)
 	if inv_slots then
 		local item = inv_slots[slot]
@@ -101,7 +101,7 @@ local function equip_slot(world: ECR.Registry, slot: number)
 end
 
 local function slot_item(world: ECR.Registry, item: ECR.entity)
-	local player_id = PLAYER:GetAttribute("id")
+	local player_id = PLAYER:GetAttribute("id") :: number
 	local inv_slots = world:try_get(player_id, CTS.InventorySlots)
 	if inv_slots then
 		local slot = inv_slots[current_slot]
@@ -126,22 +126,22 @@ end
 
 return function(world: ECR.Registry)
 	world:on_add(CTS.MaxInventory):connect(function(entity: ECR.entity, num)
-		local player_id = PLAYER:GetAttribute("id")
+		local player_id = PLAYER:GetAttribute("id") :: number
 		if entity == player_id then
 			update_slots(world, num)
 		end
 	end)
 
 	world:on_change(CTS.MaxInventory):connect(function(entity: ECR.entity, num)
-		local player_id = PLAYER:GetAttribute("id")
+		local player_id = PLAYER:GetAttribute("id") :: number
 		if entity == player_id then
 			update_slots(world, num)
 		end
 	end)
 
 	world:on_add(CTS.ItemOwner):connect(function(entity: ECR.entity, player: Player)
-		local player_id = player:GetAttribute("id")
-		local local_player_id = PLAYER:GetAttribute("id")
+		local player_id = player:GetAttribute("id") :: number
+		local local_player_id = PLAYER:GetAttribute("id") :: number
 		if local_player_id == player_id then
 			local inventory = world:try_get(player_id, CTS.Inventory)
 			local max_inventory = world:try_get(player_id, CTS.MaxInventory)
@@ -186,7 +186,7 @@ return function(world: ECR.Registry)
 		for key in input_queue:iter() do
 			local release = string.find(key, "-") and true or false
 			if key:match("use_item_2") then
-				local equipped_item = world:try_get(PLAYER:GetAttribute("id"), CTS.CurrentItem)
+				local equipped_item = world:try_get(PLAYER:GetAttribute("id") :: number, CTS.CurrentItem)
 				if equipped_item then
 					if not release then
 						handled_items[equipped_item].activate2()
@@ -195,7 +195,7 @@ return function(world: ECR.Registry)
 					end
 				end
 			elseif key:match("use_item") then
-				local equipped_item = world:try_get(PLAYER:GetAttribute("id"), CTS.CurrentItem)
+				local equipped_item = world:try_get(PLAYER:GetAttribute("id") :: number, CTS.CurrentItem)
 				if equipped_item then
 					if not release then
 						handled_items[equipped_item].activate()
@@ -219,7 +219,7 @@ return function(world: ECR.Registry)
 				current_slot = number
 				equip_slot(world, current_slot)
 			elseif key:match("camera") and not release then
-				local player_id = PLAYER:GetAttribute("id")
+				local player_id = PLAYER:GetAttribute("id") :: number
 				local inv_slots = world:try_get(player_id, CTS.InventorySlots)
 				print(inv_slots)
 			end

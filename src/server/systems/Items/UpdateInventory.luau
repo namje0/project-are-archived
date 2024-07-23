@@ -11,7 +11,7 @@ local TYPES = require("@shared/types")
 return function(world: ECR.Registry)
 	world:on_add(CTS.ItemOwner):connect(function(entity: ECR.entity, player: Player)
 		--add item to inventory
-		local player_entity = player:GetAttribute("id")
+		local player_entity = player:GetAttribute("id") :: number
 		local inventory = world:try_get(player_entity, CTS.Inventory)
 		local max_inventory = world:try_get(player_entity, CTS.MaxInventory)
 		if inventory and max_inventory then
@@ -35,7 +35,7 @@ return function(world: ECR.Registry)
 	world:on_remove(CTS.ItemOwner):connect(function(entity: ECR.entity)
 		local player = world:try_get(entity, CTS.ItemOwner)
 		if player then
-			local player_entity = player:GetAttribute("id")
+			local player_entity = player:GetAttribute("id") :: number
 			local inventory = world:try_get(player_entity, CTS.Inventory)
 		end
 	end)

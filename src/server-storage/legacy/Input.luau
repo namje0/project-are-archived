@@ -26,7 +26,7 @@ local initial_presses: { string } = {}
 UserInputService.MouseIconEnabled = false
 
 local function parse_key(key: string, world: ECR.Registry, _dt: number, release: boolean)
-	local player_entity = Player:GetAttribute("id")
+	local player_entity = Player:GetAttribute("id") :: number
 	local input = release and "-" .. key or "+" .. key
 	local initial_pressed = table.find(initial_presses, input)
 	if not release and not initial_pressed and not input:match("menu") then
@@ -46,7 +46,7 @@ local function parse_key(key: string, world: ECR.Registry, _dt: number, release:
 			debug lets you see details like poise, hitboxes, etc. 
 
 			use context entity for debug?]]
-		local player_entity_id = Player:GetAttribute("id")
+		local player_entity_id = Player:GetAttribute("id") :: number
 		print("player: ")
 		print("char_id: ", world:try_get(player_entity_id, CTS.PlayerCharacter))
 	end

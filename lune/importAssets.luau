@@ -42,9 +42,9 @@ for _, item_category in ipairs(ITEMS:GetChildren()) do
 			local directory = "assets/items/" .. category .. "/" .. item.Name
 			fs.writeDir(directory)
 
-			local viewmodel = item:FindFirstChild("Viewmodel")
-			local equipped_model = item:FindFirstChild("EquippedModel")
-			local world_model = item:FindFirstChild("Worldmodel")
+			local viewmodel = item:FindFirstChild("Viewmodel").Viewmodel
+			local equipped_model = item:FindFirstChild("EquippedModel").EquippedModel
+			local world_model = item:FindFirstChild("Worldmodel").Worldmodel
 			if viewmodel then
 				fs.writeDir(directory .. "/Viewmodel")
 				remodel.writeModelFile(directory .. "/Viewmodel/Viewmodel.rbxmx", viewmodel)

@@ -39,7 +39,7 @@ local input_queue = ECR.queue()
 CAMERA.CameraType = Enum.CameraType.Scriptable
 
 local function add_character(world: ECR.Registry, entity: ECR.entity)
-	local player_entity_id = PLAYER:GetAttribute("id")
+	local player_entity_id = PLAYER:GetAttribute("id") :: number
 	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
 
 	if not player_character then
@@ -152,7 +152,7 @@ return function(world: ECR.Registry)
 						local dir = controller_manager.MovingDirection
 						root_part:ApplyImpulse(Vector3.new(0, 40 * root_part.Mass, 0) * Vector3.new(dir.X, 1, dir.Z))
 					end
-					local player_entity_id = PLAYER:GetAttribute("id")
+					local player_entity_id = PLAYER:GetAttribute("id") :: number
 					local character_entity_id = world:try_get(player_entity_id, CTS.PlayerCharacter)
 					if character_entity_id then
 						CHARACTER_MODULE.change_action(character_entity_id, world, "Jump")
@@ -160,9 +160,6 @@ return function(world: ECR.Registry)
 				elseif key:match("sprint") then
 					if not release then
 						holding_sprint = true
-						--start_sprinting()
-						--if is_forward_direction(movement_input) then
-						--end
 					else
 						holding_sprint = false
 						stop_sprinting()
@@ -194,7 +191,7 @@ return function(world: ECR.Registry)
 				end
 			end
 
-			if holding_sprint then
+			if holding_sprint and not crouching then
 				if not is_forward_direction(movement_input) then
 					stop_sprinting()
 				else
