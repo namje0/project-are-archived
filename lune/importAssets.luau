@@ -63,6 +63,13 @@ end
 
 --import player models
 for _, char in ipairs(PLAYER_MODELS:GetChildren()) do
+	local arms = char:FindFirstChild("Arms")
+	if not arms then
+		warn("NO ARMS FOUND FOR " .. char.Name)
+	end
+	local texture = arms.texture
+	fs.writeDir("assets/player-models/" .. char.Name .. "/Arms")
+	remodel.writeModelFile("assets/player-models/" .. char.Name .. "/Arms/texture.rbxmx", texture)
 	local model = char:FindFirstChild("Model")
 	if not model then
 		warn("NO MODEL FOUND FOR " .. char.Name)

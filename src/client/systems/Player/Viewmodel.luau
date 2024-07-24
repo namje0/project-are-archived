@@ -14,6 +14,7 @@ local TYPES = require("@shared/types")
 local ASSETS = SHARED:WaitForChild("Assets")
 local ITEMS = ASSETS.Items
 local ITEM_CONFIGS = SHARED.Modules.Items.ItemConfigs
+local PLAYER_MODELS = ASSETS.PlayerModels
 --local DEFAULT_VM = ITEMS:WaitForChild("Default"):WaitForChild("Viewmodel").Viewmodel
 --local PLAYER_ASSETS = ASSETS.Player
 --local DEFAULT_VM = PLAYER_ASSETS:WaitForChild("default-viewmodel"):WaitForChild("Viewmodel")
@@ -108,7 +109,21 @@ local function create_viewmodel(vm: Model, world: ECR.Registry, item_name: strin
 	if existing_texture then
 		existing_texture:Destroy()
 	end
-	--TODO: make arm texture surfaceappearances their own category in the assets; you cant write to them eediat
+	local player_id = PLAYER:GetAttribute("id")
+	local character = world:try_get(player_id, CTS.PlayerCharacter) :: number
+	if not character then
+		repeat
+			task.wait()
+		until world:try_get(player_id, CTS.PlayerCharacter) ~= nil
+		character = world:try_get(player_id, CTS.PlayerCharacter) :: number
+	end
+
+	local model_type = world:try_get(character, CTS.ModelType)
+	local player_model_folder = PLAYER_MODELS:FindFirstChild(model_type)
+	local arm_texture = player_model_folder.Arms.texture:Clone()
+	arm_texture.Parent = arms
+	warn("arms texture test")
+	warn(arm_texture)
 
 	world:set(
 		camera_entity,
@@ -174,6 +189,18 @@ return function(world: ECR.Registry)
 
 	--on_add, on_change, on_remove for items here. swap vms for the selected item. this will be 'Default' at the start.
 	world:on_add(CTS.CurrentItem):connect(function(entity: ECR.entity, item: number)
+		local local_player_id = PLAYER:GetAttribute("id") :: number
+		if local_player_id == tonumber(entity) then
+			local item_name = world:try_get(item, CTS.ItemIntName)
+			if not item_name then
+				warn("error: item int name not found for item " .. item)
+				return
+			end
+			viewmodel_queue:add(item_name)
+		end
+	end)
+
+	world:on_change(CTS.CurrentItem):connect(function(entity: ECR.entity, item: number)
 		local local_player_id = PLAYER:GetAttribute("id") :: number
 		if local_player_id == tonumber(entity) then
 			local item_name = world:try_get(item, CTS.ItemIntName)

@@ -1,7 +1,7 @@
 local anims = {
 	--Movement Animations; these are present in every VMAnimation file
 	Movement = {
-		Idle = "rbxassetid://18195999336",
+		Idle = "rbxassetid://17475328072",
 		AirIdle = "rbxassetid://18195999336",
 		Walk = "rbxassetid://18195999336",
 		Sprint = "rbxassetid://17562847431",
