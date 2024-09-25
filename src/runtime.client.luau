@@ -11,6 +11,7 @@ local SYSTEMS = ReplicatedStorage.Client.Systems
 --the player is fully loaded (game:IsLoaded()) at this point.
 REMOTES.player_loaded.fire()
 
+--no clue how good this system is. Made it like months ago and idk how it works. It does work though.
 REMOTES.start_world_on_client.set_callback(function()
 	--{ system: any, event: "renderstepped" | "stepped" | "heartbeat", priority: number }
 	local systems_to_run: { TYPES.SystemContainer } = {
@@ -19,11 +20,12 @@ REMOTES.start_world_on_client.set_callback(function()
 		{ system = { SYSTEMS.Player.Input }, event = "renderstepped", priority = 100 },
 		{ system = { SYSTEMS.Player.Camera }, event = "renderstepped", priority = 200 },
 		{ system = { SYSTEMS.Player.Viewmodel }, event = "renderstepped", priority = 250 },
+		{ system = { SYSTEMS.Player.HUDViewmodel }, event = "renderstepped", priority = 250 },
 		{ system = { SYSTEMS.Player.VMAnimation }, event = "renderstepped", priority = 250 },
 		{ system = { SYSTEMS.Character.Control }, event = "renderstepped", priority = 300 },
 
 		{ system = { SYSTEMS.Player.CreatePlayerAndCameraEntity }, event = "stepped" },
-		{ system = { SYSTEMS.Player.Item }, event = "stepped" },
+		{ system = { SYSTEMS.Player.HandleItem }, event = "stepped" },
 		{ system = { SYSTEMS.Character.CreateCharacterEntity }, event = "stepped" },
 		{ system = { SYSTEMS.Character.CharacterAnimation }, event = "stepped" },
 		{ system = { SYSTEMS.Character.CreateCharacterModel }, event = "stepped" },

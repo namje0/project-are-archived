@@ -5,7 +5,9 @@ local keybinds = {
 	[Enum.KeyCode.C] = "crouch",
 	[Enum.KeyCode.E] = "interact",
 	[Enum.KeyCode.F] = "flashlight",
-	[Enum.KeyCode.Q] = "camera",
+	[Enum.KeyCode.Tab] = "pda",
+	[Enum.KeyCode.R] = "reload",
+	[Enum.KeyCode.G] = "drop_item",
 	[Enum.KeyCode.LeftAlt] = "toggle_hud",
 
 	[Enum.KeyCode.F4] = "debug_mode",

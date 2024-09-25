@@ -37,6 +37,9 @@ return function(world: ECR.Registry)
 		if player then
 			local player_entity = player:GetAttribute("id") :: number
 			local inventory = world:try_get(player_entity, CTS.Inventory)
+			if inventory then
+				inventory.amount_of_items -= 1
+			end
 		end
 	end)
 	return function() end

@@ -1,6 +1,8 @@
 local spawn_items = {
 	Common = {
 		"TestItem",
+		"TestGun",
+		"PistolAmmo",
 	},
 }
 

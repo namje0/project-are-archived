@@ -47,12 +47,31 @@ local function init(world: ECR.Registry)
 	player_model = world:try_get(player_character, CTS.Model)
 end
 
+local function play_anim(category: string, anim_name: string, override: boolean)
+	if not override then
+		if not current_vm_animations[category][anim_name].IsPlaying then
+			current_vm_animations[category][anim_name]:Play()
+			current_cam_vm_animations[category][anim_name]:Play()
+		end
+	else
+		current_vm_animations[category][anim_name]:Play()
+		current_cam_vm_animations[category][anim_name]:Play()
+	end
+end
+
+local function stop_anim(category: string, anim_name: string, fade: number)
+	fade = 0 and 0.1 or fade
+	if current_vm_animations[category][anim_name].IsPlaying then
+		current_vm_animations[category][anim_name]:Stop(fade)
+		current_cam_vm_animations[category][anim_name]:Stop(fade)
+	end
+end
+
 local function register_animations(vm_animations: any, animator: Animator)
 	local animation_table = {
 		Main = {},
 		Movement = {},
 	}
-	warn(vm_animations)
 
 	local movement_anims = vm_animations.Movement
 	for anim_name, anim in movement_anims do
@@ -76,8 +95,19 @@ local function register_animations(vm_animations: any, animator: Animator)
 		animation_table.Main[anim_name] = loaded_anim
 	end
 
-	warn("anim table for vm:")
-	warn(animation_table)
+	local ranged_anims = vm_animations.Ranged
+	if ranged_anims then
+		animation_table.Ranged = {}
+		for anim_name, anim in ranged_anims do
+			local animation = Instance.new("Animation")
+			animation.Name = anim_name
+			animation.AnimationId = anim
+			table.insert(viewmodel_to_cleanup, animation)
+			--TODO: cleanup the loaded_anim on swap (optional?)
+			local loaded_anim = animator:LoadAnimation(animation)
+			animation_table.Ranged[anim_name] = loaded_anim
+		end
+	end
 	return animation_table
 end
 
@@ -126,33 +156,20 @@ local function swap_viewmodel(vm_table: TYPES.Viewmodel, world: ECR.Registry)
 	current_vm_animations = register_animations(viewmodel_requires[item_name], animator)
 	current_cam_vm_animations = register_animations(viewmodel_requires[item_name], camera_animator)
 	print("loaded vm animations for " .. item_name)
-end
-
-local function play_anim(category: string, anim_name: string, override: boolean)
-	if not override then
-		if not current_vm_animations[category][anim_name].IsPlaying then
-			current_vm_animations[category][anim_name]:Play()
-			current_cam_vm_animations[category][anim_name]:Play()
-		end
-	else
-		current_vm_animations[category][anim_name]:Play()
-		current_cam_vm_animations[category][anim_name]:Play()
-	end
-end
-
-local function stop_anim(category: string, anim_name: string, fade: number)
-	fade = 0 and 0.1 or fade
-	if current_vm_animations[category][anim_name].IsPlaying then
-		current_vm_animations[category][anim_name]:Stop(fade)
-		current_cam_vm_animations[category][anim_name]:Stop(fade)
-	end
+	play_anim("Main", "Equip", true)
 end
 
 --TODO: type to character_animation table
 local function play_action(action: string)
 	print("play " .. action .. " animation for viewmodel")
-	if action == "LootItem" then
+	if action == "EquipItem" then
+		play_anim("Main", "Equip", true)
+	elseif action == "LootItem" then
 		play_anim("Main", "LootItem", true)
+	elseif action == "Shoot" then
+		play_anim("Ranged", "Fire", true)
+	elseif action == "Reload" then
+		play_anim("Ranged", "Reload", true)
 	end
 end
 
@@ -261,26 +278,43 @@ return function(world: ECR.Registry)
 		end
 
 		if not current_viewmodel or not player_model then
-			warn("no viewmodel or playermodel - animation")
 			return
 		end
-		if CHARACTER_MODULE.grounded(player_model) then
-			--[[if current_vm_animations.AirIdle.IsPlaying then
-				current_vm_animations.AirIdle:Stop()
-			end]]
 
-			local root_part = player_model.PrimaryPart :: BasePart
-			local velocity = Vector3.new(
-				root_part.AssemblyLinearVelocity.X,
-				root_part.AssemblyLinearVelocity.Y,
-				root_part.AssemblyLinearVelocity.Z
-			)
-			local local_velocity = root_part.CFrame:VectorToObjectSpace(velocity)
-			update_movement(local_velocity)
-		else
+		if world:has(PLAYER:GetAttribute("id"), CTS.Holstered) then
 			for name, animation in pairs(current_vm_animations.Movement) do
 				if animation.IsPlaying then
 					stop_anim("Movement", name, 0)
+				end
+			end
+			if not current_vm_animations.Main.Holstered.IsPlaying then
+				play_anim("Main", "Holstered", true)
+			end
+		else
+			if current_vm_animations.Main.Holstered.IsPlaying then
+				stop_anim("Main", "Holstered", 0.2)
+			end
+			if CHARACTER_MODULE.grounded(player_model) then
+				if current_vm_animations.Main.AirIdle.IsPlaying then
+					stop_anim("Main", "AirIdle", 0)
+				end
+
+				local root_part = player_model.PrimaryPart :: BasePart
+				local velocity = Vector3.new(
+					root_part.AssemblyLinearVelocity.X,
+					root_part.AssemblyLinearVelocity.Y,
+					root_part.AssemblyLinearVelocity.Z
+				)
+				local local_velocity = root_part.CFrame:VectorToObjectSpace(velocity)
+				update_movement(local_velocity)
+			else
+				for name, animation in pairs(current_vm_animations.Movement) do
+					if animation.IsPlaying then
+						stop_anim("Movement", name, 0)
+					end
+				end
+				if not current_vm_animations.Main.AirIdle.IsPlaying then
+					play_anim("Main", "AirIdle", true)
 				end
 			end
 		end

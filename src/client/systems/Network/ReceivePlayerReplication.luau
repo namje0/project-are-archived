@@ -16,8 +16,6 @@ local PLAYER = Players.LocalPlayer
 local player_replication = ECR.queue()
 
 REMOTES.player_replication.set_callback(function(packet)
-	warn("player packet recieved for " .. PLAYER.Name)
-	warn(packet)
 	player_replication:add(packet)
 end)
 
@@ -37,8 +35,13 @@ return function(world: ECR.Registry)
 
 			for name, container in component_data do
 				local component = CTS[name]
-				print("set " .. name .. " to " .. container.data)
-				world:set(id, component, container.data)
+
+				if container.data == "remove" then
+					warn("removed " .. name)
+					world:remove(id, component)
+				else
+					world:set(id, component, container.data)
+				end
 			end
 		end
 	end

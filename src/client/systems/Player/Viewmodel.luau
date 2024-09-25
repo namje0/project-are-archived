@@ -24,8 +24,9 @@ local PLAYER = Players.LocalPlayer
 --variables
 local current_viewmodel: Model?
 local current_camera_viewmodel: Model?
+local current_item_type: string
 
-local sway_multipler: number = 0.4
+local sway_multipler: number = 0.8
 local last_cf: CFrame = CAMERA.CFrame
 local sway: CFrame = CFrame.new()
 local vm_lerp: number = 0
@@ -69,6 +70,7 @@ local function create_camera_viewmodel(viewmodel: Model)
 	end
 
 	camera_point:ClearAllChildren()
+	camera_point.Transparency = 1
 
 	local attachment = Instance.new("Attachment")
 	attachment.Parent = camera_point
@@ -102,6 +104,22 @@ local function create_viewmodel(vm: Model, world: ECR.Registry, item_name: strin
 	current_camera_viewmodel = camera_viewmodel :: Model
 	current_viewmodel = viewmodel :: Model
 
+	--make things invisible, wait before making arms + misc visible. This is because animations dont load fast enough, so any items will appear in the center of the cam
+	for _, v in viewmodel:GetChildren() do
+		if v:IsA("BasePart") then
+			v.Transparency = 1
+		end
+	end
+
+	task.spawn(function()
+		task.wait(0.1)
+		for _, v in viewmodel:GetChildren() do
+			if v.Name ~= "camera_point" and v ~= viewmodel.PrimaryPart and v:IsA("BasePart") then
+				v.Transparency = 0
+			end
+		end
+	end)
+
 	--set the player's skin tone and arm texture. Grab from cosmetics later, set to default for now
 	local arms = viewmodel:FindFirstChild("arm") :: MeshPart
 	arms.Color = Color3.fromRGB(245, 205, 48)
@@ -109,6 +127,7 @@ local function create_viewmodel(vm: Model, world: ECR.Registry, item_name: strin
 	if existing_texture then
 		existing_texture:Destroy()
 	end
+
 	local player_id = PLAYER:GetAttribute("id")
 	local character = world:try_get(player_id, CTS.PlayerCharacter) :: number
 	if not character then
@@ -122,8 +141,6 @@ local function create_viewmodel(vm: Model, world: ECR.Registry, item_name: strin
 	local player_model_folder = PLAYER_MODELS:FindFirstChild(model_type)
 	local arm_texture = player_model_folder.Arms.texture:Clone()
 	arm_texture.Parent = arms
-	warn("arms texture test")
-	warn(arm_texture)
 
 	world:set(
 		camera_entity,
@@ -164,7 +181,7 @@ local function swap_viewmodel(item_name: string, world: ECR.Registry)
 		end
 		create_viewmodel(viewmodel, world, item_name)
 	else
-		warn("ERROR: AHHHH")
+		warn("ERROR: Viewmodel not found?")
 	end
 	print("swapped viewmodel to " .. item_name)
 end
@@ -196,6 +213,8 @@ return function(world: ECR.Registry)
 				warn("error: item int name not found for item " .. item)
 				return
 			end
+			local item_type = world:try_get(item, CTS.ItemType) :: string
+			current_item_type = item_type
 			viewmodel_queue:add(item_name)
 		end
 	end)
@@ -208,7 +227,17 @@ return function(world: ECR.Registry)
 				warn("error: item int name not found for item " .. item)
 				return
 			end
+			local item_type = world:try_get(item, CTS.ItemType) :: string
+			current_item_type = item_type
 			viewmodel_queue:add(item_name)
+		end
+	end)
+
+	world:on_remove(CTS.CurrentItem):connect(function(entity: ECR.entity)
+		local local_player_id = PLAYER:GetAttribute("id") :: number
+		if local_player_id == tonumber(entity) then
+			current_item_type = "none"
+			viewmodel_queue:add("Default")
 		end
 	end)
 
@@ -231,7 +260,14 @@ return function(world: ECR.Registry)
 		local x, y = CAMERA.CFrame:toObjectSpace(last_cf):ToOrientation()
 		--vm sway
 
-		sway = sway:Lerp(CFrame.Angles(math.sin(x) * sway_multipler, math.sin(y) * sway_multipler, 0), 0.15)
+		sway = sway:Lerp(
+			CFrame.Angles(
+				math.sin(x) * sway_multipler,
+				math.sin(y) * (current_item_type == "Ranged" and -sway_multipler or sway_multipler),
+				0
+			),
+			0.15
+		)
 		vm_lerp -= 0.1 / 5 * delta_ratio
 		if vm_lerp < 0 then
 			vm_lerp = 0

@@ -18,6 +18,7 @@ local function set_up_character(model: Model)
 	local root_part = model.PrimaryPart :: BasePart
 	root_part.Transparency = 1
 	CollectionService:AddTag(root_part, "CameraIgnore")
+	root_part.CollisionGroup = "Players"
 
 	local crouch_box = root_part:FindFirstChild("CrouchBox") :: BasePart
 	if crouch_box then

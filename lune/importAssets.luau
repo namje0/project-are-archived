@@ -12,6 +12,8 @@ local ITEMS = ASSETS.items
 local ENEMIES = ASSETS.enemies
 
 --import player assets
+--pda vm
+remodel.writeModelFile("assets/player/PDAViewmodel/PDAViewmodel.rbxmx", PLAYER.pda_viewmodel.Viewmodel)
 --hud vm
 remodel.writeModelFile("assets/player/HUDViewmodel/HUDViewmodel.rbxmx", PLAYER.hud_viewmodel.HUDViewmodel)
 --rootpart

@@ -38,7 +38,8 @@ function Character.grounded_ray(character: Model)
 end
 
 function Character.change_action(entity: ECR.entity, world: ECR.Registry, action: string)
-	world:set(entity, CTS.LastAction, action)
+	--world:set(entity, CTS.LastAction, action)
+	--TODO: this is why animations play twice, change server replication to not replicate to this client; if theres multiple player packets ignore this clients packet
 	REMOTES.character_action_update.fire({
 		payload = action,
 	})

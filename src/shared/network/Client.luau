@@ -134,8 +134,8 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
-local events = table.create(15)
-local event_queue: { [number]: { any } } = table.create(15)
+local events = table.create(17)
+local event_queue: { [number]: { any } } = table.create(17)
 event_queue[2] = 0
 event_queue[3] = {}
 event_queue[4] = {}
@@ -143,7 +143,7 @@ event_queue[5] = {}
 event_queue[6] = {}
 event_queue[7] = {}
 event_queue[8] = {}
-event_queue[15] = {}
+event_queue[17] = {}
 reliable.OnClientEvent:Connect(function(buff, inst)
 	incoming_buff = buff
 	incoming_inst = inst
@@ -289,7 +289,7 @@ unreliable.OnClientEvent:Connect(function(buff, inst)
 	incoming_read = 0
 	incoming_ipos = 0
 	local id = buffer.readu8(buff, read(1))
-	if id == 15 then
+	if id == 17 then
 		local value
 		value = {}
 		value.id = buffer.readu32(incoming_buff, read(4))
@@ -300,13 +300,13 @@ unreliable.OnClientEvent:Connect(function(buff, inst)
 			buffer.readf32(incoming_buff, read(4))
 		)
 		value.angle = CFrame.new(pos) * CFrameSpecialCases[axis_alignment]
-		if events[15] then
-			task.spawn(events[15], value)
+		if events[17] then
+			task.spawn(events[17], value)
 		else
-			table.insert(event_queue[15], value)
-			if #event_queue[15] > 64 then
+			table.insert(event_queue[17], value)
+			if #event_queue[17] > 64 then
 				warn(
-					`[ZAP] {#event_queue[15]} events in queue for character_send_look_data. Did you forget to attach a listener?`
+					`[ZAP] {#event_queue[17]} events in queue for character_send_look_data. Did you forget to attach a listener?`
 				)
 			end
 		end
@@ -337,7 +337,7 @@ return {
 			end
 		end,
 	},
-	equip_item = {
+	drop_item = {
 		fire = function(value: {
 			item: unknown?,
 		})
@@ -353,12 +353,44 @@ return {
 			end
 		end,
 	},
+	equip_item = {
+		fire = function(value: {
+			item: unknown?,
+		})
+			alloc(1)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 11)
+			if value.item == nil then
+				alloc(1)
+				buffer.writeu8(outgoing_buff, outgoing_apos, 0)
+			else
+				alloc(1)
+				buffer.writeu8(outgoing_buff, outgoing_apos, 1)
+				table.insert(outgoing_inst, value.item)
+			end
+		end,
+	},
+	holster_item = {
+		fire = function(value: {
+			item: unknown?,
+		})
+			alloc(1)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 12)
+			if value.item == nil then
+				alloc(1)
+				buffer.writeu8(outgoing_buff, outgoing_apos, 0)
+			else
+				alloc(1)
+				buffer.writeu8(outgoing_buff, outgoing_apos, 1)
+				table.insert(outgoing_inst, value.item)
+			end
+		end,
+	},
 	character_sprint_update = {
 		fire = function(value: {
 			payload: unknown?,
 		})
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 11)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 13)
 			if value.payload == nil then
 				alloc(1)
 				buffer.writeu8(outgoing_buff, outgoing_apos, 0)
@@ -374,7 +406,7 @@ return {
 			payload: unknown?,
 		})
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 12)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 14)
 			if value.payload == nil then
 				alloc(1)
 				buffer.writeu8(outgoing_buff, outgoing_apos, 0)
@@ -390,7 +422,7 @@ return {
 			payload: unknown?,
 		})
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 13)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 15)
 			if value.payload == nil then
 				alloc(1)
 				buffer.writeu8(outgoing_buff, outgoing_apos, 0)
@@ -409,7 +441,7 @@ return {
 			local saved = save()
 			load_empty()
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 14)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 16)
 			alloc(4)
 			buffer.writeu32(outgoing_buff, outgoing_apos, value.id)
 			local axis_alignment = table.find(CFrameSpecialCases, value.angle.Rotation)
@@ -508,11 +540,11 @@ return {
 			id: number,
 			angle: CFrame,
 		}) -> ())
-			events[15] = callback
-			for _, value in event_queue[15] do
+			events[17] = callback
+			for _, value in event_queue[17] do
 				task.spawn(callback, value)
 			end
-			event_queue[15] = {}
+			event_queue[17] = {}
 		end,
 	},
 }

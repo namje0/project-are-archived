@@ -19,6 +19,8 @@ return ecr.name({
 	--camera
 	CameraTarget = ecr.component() :: Instance,
 	Viewmodel = ecr.component() :: TYPES.Viewmodel,
+	PDAViewmodel = ecr.component() :: Model?,
+	HUDViewmodel = ecr.component() :: Model?,
 	ThirdPerson = ecr.tag(),
 
 	--group?
@@ -30,6 +32,7 @@ return ecr.name({
 
 	--item
 	Item = ecr.tag(),
+	ItemHolstered = ecr.tag(),
 	ItemType = ecr.component() :: string,
 	ItemIntName = ecr.component() :: string,
 	ItemConfig = ecr.component() :: any, --TODO: type this to itemConfig table
@@ -47,6 +50,7 @@ return ecr.name({
 	Sprinting = ecr.tag(),
 	Crouching = ecr.tag(),
 	LastAction = ecr.component() :: string,
+	Holstered = ecr.tag(),
 
 	--player statuses
 	VisorActive = ecr.tag(),

@@ -152,7 +152,7 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-local events = table.create(15)
+local events = table.create(17)
 reliable.OnServerEvent:Connect(function(player, buff, inst)
 	incoming_buff = buff
 	incoming_inst = inst
@@ -195,9 +195,9 @@ reliable.OnServerEvent:Connect(function(player, buff, inst)
 			value = {}
 			if buffer.readu8(incoming_buff, read(1)) == 1 then
 				incoming_ipos = incoming_ipos + 1
-				value.payload = incoming_inst[incoming_ipos]
+				value.item = incoming_inst[incoming_ipos]
 			else
-				value.payload = nil
+				value.item = nil
 			end
 			if events[11] then
 				task.spawn(events[11], player, value)
@@ -207,9 +207,9 @@ reliable.OnServerEvent:Connect(function(player, buff, inst)
 			value = {}
 			if buffer.readu8(incoming_buff, read(1)) == 1 then
 				incoming_ipos = incoming_ipos + 1
-				value.payload = incoming_inst[incoming_ipos]
+				value.item = incoming_inst[incoming_ipos]
 			else
-				value.payload = nil
+				value.item = nil
 			end
 			if events[12] then
 				task.spawn(events[12], player, value)
@@ -226,6 +226,30 @@ reliable.OnServerEvent:Connect(function(player, buff, inst)
 			if events[13] then
 				task.spawn(events[13], player, value)
 			end
+		elseif id == 14 then
+			local value
+			value = {}
+			if buffer.readu8(incoming_buff, read(1)) == 1 then
+				incoming_ipos = incoming_ipos + 1
+				value.payload = incoming_inst[incoming_ipos]
+			else
+				value.payload = nil
+			end
+			if events[14] then
+				task.spawn(events[14], player, value)
+			end
+		elseif id == 15 then
+			local value
+			value = {}
+			if buffer.readu8(incoming_buff, read(1)) == 1 then
+				incoming_ipos = incoming_ipos + 1
+				value.payload = incoming_inst[incoming_ipos]
+			else
+				value.payload = nil
+			end
+			if events[15] then
+				task.spawn(events[15], player, value)
+			end
 		else
 			error("Unknown event id")
 		end
@@ -237,7 +261,7 @@ unreliable.OnServerEvent:Connect(function(player, buff, inst)
 	incoming_read = 0
 	incoming_ipos = 0
 	local id = buffer.readu8(buff, read(1))
-	if id == 14 then
+	if id == 16 then
 		local value
 		value = {}
 		value.id = buffer.readu32(incoming_buff, read(4))
@@ -248,8 +272,8 @@ unreliable.OnServerEvent:Connect(function(player, buff, inst)
 			buffer.readf32(incoming_buff, read(4))
 		)
 		value.angle = CFrame.new(pos) * CFrameSpecialCases[axis_alignment]
-		if events[14] then
-			task.spawn(events[14], player, value)
+		if events[16] then
+			task.spawn(events[16], player, value)
 		end
 	else
 		error("Unknown event id")
@@ -903,7 +927,7 @@ return {
 		)
 			load_empty()
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 15)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 17)
 			alloc(4)
 			buffer.writeu32(outgoing_buff, outgoing_apos, value.id)
 			local axis_alignment = table.find(CFrameSpecialCases, value.angle.Rotation)
@@ -926,7 +950,7 @@ return {
 		})
 			load_empty()
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 15)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 17)
 			alloc(4)
 			buffer.writeu32(outgoing_buff, outgoing_apos, value.id)
 			local axis_alignment = table.find(CFrameSpecialCases, value.angle.Rotation)
@@ -952,7 +976,7 @@ return {
 		)
 			load_empty()
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 15)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 17)
 			alloc(4)
 			buffer.writeu32(outgoing_buff, outgoing_apos, value.id)
 			local axis_alignment = table.find(CFrameSpecialCases, value.angle.Rotation)
@@ -982,7 +1006,7 @@ return {
 		)
 			load_empty()
 			alloc(1)
-			buffer.writeu8(outgoing_buff, outgoing_apos, 15)
+			buffer.writeu8(outgoing_buff, outgoing_apos, 17)
 			alloc(4)
 			buffer.writeu32(outgoing_buff, outgoing_apos, value.id)
 			local axis_alignment = table.find(CFrameSpecialCases, value.angle.Rotation)
@@ -1014,32 +1038,46 @@ return {
 			events[9] = callback
 		end,
 	},
-	equip_item = {
+	drop_item = {
 		set_callback = function(callback: (Player, {
 			item: unknown?,
 		}) -> ())
 			events[10] = callback
 		end,
 	},
+	equip_item = {
+		set_callback = function(callback: (Player, {
+			item: unknown?,
+		}) -> ())
+			events[11] = callback
+		end,
+	},
+	holster_item = {
+		set_callback = function(callback: (Player, {
+			item: unknown?,
+		}) -> ())
+			events[12] = callback
+		end,
+	},
 	character_sprint_update = {
 		set_callback = function(callback: (Player, {
 			payload: unknown?,
 		}) -> ())
-			events[11] = callback
+			events[13] = callback
 		end,
 	},
 	character_crouch_update = {
 		set_callback = function(callback: (Player, {
 			payload: unknown?,
 		}) -> ())
-			events[12] = callback
+			events[14] = callback
 		end,
 	},
 	character_action_update = {
 		set_callback = function(callback: (Player, {
 			payload: unknown?,
 		}) -> ())
-			events[13] = callback
+			events[15] = callback
 		end,
 	},
 	character_update_look = {
@@ -1047,7 +1085,7 @@ return {
 			id: number,
 			angle: CFrame,
 		}) -> ())
-			events[14] = callback
+			events[16] = callback
 		end,
 	},
 }

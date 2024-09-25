@@ -49,15 +49,12 @@ return function(world: ECR.Registry)
 
 				for name, container in component_data do
 					local component = CTS[name]
-					warn( --remove this later what is this?
-						"set "
-							.. name
-							.. " data to "
-							.. (name == "ItemOwner" and container.data.Name or container.data)
-							.. " for "
-							.. id
-					)
-					world:set(id, component, container.data)
+					if container.data == nil then
+						warn("removed " .. name)
+						world:remove(id, component)
+					else
+						world:set(id, component, container.data)
+					end
 				end
 			end
 		end

@@ -11,7 +11,7 @@ local ECR = require("@packages/ecr")
 local TYPES = require("@shared/types")
 
 local PLAYER = Players.LocalPlayer
-local MIN_Y, MAX_Y = -1.4, 1.2
+local MIN_Y, MAX_Y = -1.2, 1.2
 local LOOK_SENSITIVITY = Vector2.new(1 / 250, 1 / 250)
 
 --variables
@@ -62,8 +62,7 @@ local function swap_camera(world: ECR.Registry, entity)
 	end
 end
 
-local function swap_viewmodel(world: ECR.Registry, viewmodel: TYPES.Viewmodel)
-	warn("swapped vm for cmera")
+local function swap_viewmodel(_, viewmodel: TYPES.Viewmodel)
 	current_camera_viewmodel = viewmodel.camera_viewmodel
 end
 
@@ -163,8 +162,19 @@ return function(world: ECR.Registry)
 						local rotation = cframe - cframe.Position
 
 						CAMERA.CFrame = (CFrame.new(Vector3.new(center.X, center.Y + current_y, center.Z)) * rotation)
+
+						local pitch = math.asin(CAMERA.CFrame.lookVector.y)
+						if pitch < -1.1 then
+							if not world:has(player_entity_id, CTS.Holstered) then
+								world:add(player_entity_id, CTS.Holstered)
+							end
+						else
+							if world:has(player_entity_id, CTS.Holstered) then
+								world:remove(player_entity_id, CTS.Holstered)
+							end
+						end
 					else
-						--warn("no viewmodel: this should never happen")
+						warn("no viewmodel: this should only happen at the start")
 						local root_part = camera_target.PrimaryPart :: BasePart
 						local center = root_part.Position
 						current_y = Lerp(current_y, crouching and -0.3 or 1.25, math.min(dt * 10, 1))

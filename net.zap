@@ -79,6 +79,15 @@ event loot_item = {
     },
 }
 
+event drop_item = {
+	from: Client,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        item: unknown 
+    },
+}
+
 event equip_item = {
 	from: Client,
 	type: Reliable,
@@ -87,6 +96,16 @@ event equip_item = {
         item: unknown 
     },
 }
+
+event holster_item = {
+	from: Client,
+	type: Reliable,
+	call: SingleAsync,
+	data: struct {
+        item: unknown 
+    },
+}
+
 
 event character_sprint_update = {
 	from: Client,

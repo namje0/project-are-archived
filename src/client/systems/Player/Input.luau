@@ -131,7 +131,7 @@ return function(world: ECR.Registry)
 		--detect loot
 		local result = mouse:Raycast(params, LOOT_DISTANCE)
 		if result then
-			local instance = result.Instance :: Instance
+			local instance = result.Instance.Parent :: Instance
 			if instance ~= current_item then
 				if current_item then
 					destroy_highlight(current_item)
