@@ -49,32 +49,7 @@ local function create_pda_viewmodel(vm: Model, world: ECR.Registry)
 	end
 	viewmodel.Parent = CAMERA
 
-	local animator = Instance.new("Animator")
-	animator.Parent = viewmodel.AnimationController
-
-	--tset anim
-	local animation = Instance.new("Animation")
-	animation.AnimationId = "rbxassetid://119324392574332"
-	local anim = animator:LoadAnimation(animation)
-	anim:Play()
-
 	current_viewmodel = viewmodel :: Model
-
-	--make things invisible, wait before making arms + misc visible. This is because animations dont load fast enough, so any items will appear in the center of the cam
-	for _, v in viewmodel:GetChildren() do
-		if v:IsA("BasePart") then
-			v.Transparency = 1
-		end
-	end
-
-	task.spawn(function()
-		task.wait(0.1)
-		for _, v in viewmodel:GetChildren() do
-			if v.Name ~= "camera_point" and v ~= viewmodel.PrimaryPart and v:IsA("BasePart") then
-				v.Transparency = 0
-			end
-		end
-	end)
 
 	local player_id = PLAYER:GetAttribute("id")
 	local character = world:try_get(player_id, CTS.PlayerCharacter) :: number
@@ -88,22 +63,23 @@ local function create_pda_viewmodel(vm: Model, world: ECR.Registry)
 	world:set(camera_entity, CTS.PDAViewmodel, viewmodel)
 end
 
-local function destroy_viewmodel(world: ECR.Registry)
+--currently unused
+local function _destroy_viewmodel(world: ECR.Registry)
 	if not current_viewmodel then
-		warn("Attempted to destroy viewmodel when there isnt one.")
+		warn("Attempted to destroy PDA viewmodel when there isnt one.")
 		return
 	end
 
 	current_viewmodel:Destroy()
 	current_viewmodel = nil
 
-	world:set(camera_entity, CTS.Viewmodel, { viewmodel = nil, camera_viewmodel = nil, item_name = nil })
+	world:remove(camera_entity, CTS.PDAViewmodel)
 	print("destroyed viewmodel")
 end
 
 local function add_viewmodel(vm_type: string, world: ECR.Registry)
 	if current_viewmodel then
-		warn("HUD/PDA VM alreadyh exists what")
+		warn("PDA VM alreadyh exists what")
 		return
 	end
 	create_pda_viewmodel(PDA_VIEWMODEL, world)
@@ -126,11 +102,9 @@ return function(world: ECR.Registry)
 	--initial on_add for the camera entity. we'll also set the VM to the 'default' item here
 	world:on_add(CTS.Camera):connect(function(entity: ECR.entity)
 		camera_entity = entity
-		viewmodel_queue:add("Default")
 	end)
 
 	world:on_add(CTS.Active):connect(function()
-		viewmodel_queue:add("HUD")
 		viewmodel_queue:add("PDA")
 	end)
 	return function(dt: number)

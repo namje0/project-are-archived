@@ -20,9 +20,11 @@ REMOTES.start_world_on_client.set_callback(function()
 		{ system = { SYSTEMS.Player.Input }, event = "renderstepped", priority = 100 },
 		{ system = { SYSTEMS.Player.Camera }, event = "renderstepped", priority = 200 },
 		{ system = { SYSTEMS.Player.Viewmodel }, event = "renderstepped", priority = 250 },
-		{ system = { SYSTEMS.Player.HUDViewmodel }, event = "renderstepped", priority = 250 },
 		{ system = { SYSTEMS.Player.VMAnimation }, event = "renderstepped", priority = 250 },
 		{ system = { SYSTEMS.Character.Control }, event = "renderstepped", priority = 300 },
+
+		{ system = { SYSTEMS.PDA.PDAViewmodel }, event = "renderstepped", priority = 250 },
+		{ system = { SYSTEMS.PDA.PDAAnimation }, event = "renderstepped", priority = 250 },
 
 		{ system = { SYSTEMS.Player.CreatePlayerAndCameraEntity }, event = "stepped" },
 		{ system = { SYSTEMS.Player.HandleItem }, event = "stepped" },
