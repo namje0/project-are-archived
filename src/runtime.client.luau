@@ -1,5 +1,6 @@
 -- services
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
 
 -- constants
 local REMOTES = require("@remotes/Client")
@@ -10,6 +11,9 @@ local SYSTEMS = ReplicatedStorage.Client.Systems
 --init
 --the player is fully loaded (game:IsLoaded()) at this point.
 REMOTES.player_loaded.fire()
+
+--disable coregui.
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
 
 --no clue how good this system is. Made it like months ago and idk how it works. It does work though.
 REMOTES.start_world_on_client.set_callback(function()
@@ -23,8 +27,11 @@ REMOTES.start_world_on_client.set_callback(function()
 		{ system = { SYSTEMS.Player.VMAnimation }, event = "renderstepped", priority = 250 },
 		{ system = { SYSTEMS.Character.Control }, event = "renderstepped", priority = 300 },
 
+		{ system = { SYSTEMS.HUD.HUDViewmodel }, event = "renderstepped", priority = 250 },
+
 		{ system = { SYSTEMS.PDA.PDAViewmodel }, event = "renderstepped", priority = 250 },
 		{ system = { SYSTEMS.PDA.PDAAnimation }, event = "renderstepped", priority = 250 },
+		{ system = { SYSTEMS.PDA.PDAScreen }, event = "renderstepped", priority = 100 },
 
 		{ system = { SYSTEMS.Player.CreatePlayerAndCameraEntity }, event = "stepped" },
 		{ system = { SYSTEMS.Player.HandleItem }, event = "stepped" },

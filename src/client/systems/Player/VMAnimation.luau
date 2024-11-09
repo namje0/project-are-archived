@@ -164,6 +164,8 @@ local function play_action(action: string)
 	print("play " .. action .. " animation for viewmodel")
 	if action == "EquipItem" then
 		play_anim("Main", "Equip", true)
+	elseif action == "UnequipItem" then
+		play_anim("Main", "Unequip", true)
 	elseif action == "LootItem" then
 		play_anim("Main", "LootItem", true)
 	elseif action == "Shoot" then
@@ -288,9 +290,13 @@ return function(world: ECR.Registry)
 				end
 			end
 			if not current_vm_animations.Main.Holstered.IsPlaying then
-				play_anim("Main", "Holstered", true)
+				--play_anim("Main", "HolsterStart", true)
+				play_anim("Main", "Holstered", false)
 			end
 		else
+			--[[if current_vm_animations.Main.HolsterStart.IsPlaying then
+				stop_anim("Main", "HolsterStart", 0)
+			end]]
 			if current_vm_animations.Main.Holstered.IsPlaying then
 				stop_anim("Main", "Holstered", 0.2)
 			end

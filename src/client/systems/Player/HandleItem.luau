@@ -77,6 +77,12 @@ end
 local function unequip_item(world: ECR.Registry, item: ECR.entity)
 	--check for itemowner
 	local item_owner = world:try_get(item, CTS.ItemOwner)
+	local player_entity = PLAYER:GetAttribute("id") :: number
+	local character = world:try_get(player_entity, CTS.PlayerCharacter)
+	if character then
+		CHARACTER_MODULE.change_action(character, world, "UnequipItem")
+		task.wait(0.4)
+	end
 	if item_owner and item_owner == PLAYER then
 		print("attempt to unequip item: " .. item)
 		current_slot = 0
@@ -110,9 +116,10 @@ local function equip_slot(world: ECR.Registry, slot: number)
 	local inv_slots = world:try_get(player_id, CTS.InventorySlots)
 	if inv_slots then
 		local item = inv_slots[slot]
+		local equipped_item = world:try_get(PLAYER:GetAttribute("id") :: number, CTS.CurrentItem)
 		if item == 0 then
 			--change to holstered for an empty slot
-			local equipped_item = world:try_get(PLAYER:GetAttribute("id") :: number, CTS.CurrentItem)
+
 			if equipped_item then
 				print("change to holster")
 				unequip_item(world, item)
@@ -133,6 +140,7 @@ local function unequip_slot(world: ECR.Registry, slot: number)
 	if inv_slots then
 		local item = inv_slots[slot]
 		unequip_item(world, item)
+		task.wait(0.3)
 	end
 end
 
@@ -343,12 +351,13 @@ return function(world: ECR.Registry)
 				elseif number > max_slots then
 					continue
 				end
-				if get_slotted_item(world, current_slot) ~= 0 and get_slotted_item(world, number) == 0 then
+				--[[if get_slotted_item(world, current_slot) ~= 0 and get_slotted_item(world, number) == 0 then
 					print(number)
 					unequip_slot(world, current_slot)
-				end
+				end]]
+				unequip_slot(world, current_slot)
+				equip_slot(world, number)
 				current_slot = number
-				equip_slot(world, current_slot)
 			elseif key:match("pda") and not release then
 				local player_id = PLAYER:GetAttribute("id") :: number
 				local inv_slots = world:try_get(player_id, CTS.InventorySlots)

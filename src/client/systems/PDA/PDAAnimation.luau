@@ -27,14 +27,14 @@ local viewmodel_queue = ECR.queue()
 
 -- functions
 local function init(world: ECR.Registry)
-	local player_entity_id = PLAYER:GetAttribute("id") :: number
-	local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter) :: number
+	local player_id = PLAYER:GetAttribute("id") :: number
+	local player_character = world:try_get(player_id, CTS.PlayerCharacter) :: number
 
 	if not player_character then
 		repeat
 			task.wait()
-		until world:try_get(player_entity_id, CTS.PlayerCharacter) ~= nil
-		player_character = world:try_get(player_entity_id, CTS.PlayerCharacter) :: number
+		until world:try_get(player_id, CTS.PlayerCharacter) ~= nil
+		player_character = world:try_get(player_id, CTS.PlayerCharacter) :: number
 	end
 	player_model = world:try_get(player_character, CTS.Model)
 end
@@ -49,10 +49,10 @@ local function play_anim(anim_name: string, override: boolean)
 	end
 end
 
-local function stop_anim(category: string, anim_name: string, fade: number)
+local function stop_anim(anim_name: string, fade: number)
 	fade = 0 and 0.1 or fade
-	if current_vm_animations[category][anim_name].IsPlaying then
-		current_vm_animations[category][anim_name]:Stop(fade)
+	if current_vm_animations[anim_name].IsPlaying then
+		current_vm_animations[anim_name]:Stop(fade)
 	end
 end
 
@@ -120,7 +120,7 @@ end]]
 return function(world: ECR.Registry)
 	--init model
 	world:on_add(CTS.Active):connect(function()
-		warn("VM Animation: Character now active")
+		warn("PDA Animation: Character now active")
 		init(world)
 	end)
 
@@ -137,8 +137,34 @@ return function(world: ECR.Registry)
 			return
 		end
 
-		if not current_vm_animations.Idle.IsPlaying then
-			play_anim("Idle", true)
+		local player_id = PLAYER:GetAttribute("id") :: number
+		if world:has(player_id, CTS.PDAOpen) then
+			if world:has(player_id, CTS.Holstered) then
+				if not current_vm_animations.IdleHold.IsPlaying then
+					play_anim("HoldStart", true)
+					play_anim("IdleHold", false)
+					stop_anim("ActiveIdle", 0)
+					stop_anim("InactiveIdle", 0)
+				end
+			else
+				if not current_vm_animations.ActiveIdle.IsPlaying then
+					play_anim("ActiveIdle", true)
+					stop_anim("InactiveIdle", 0)
+					stop_anim("IdleHold", 0)
+				end
+				--[[if not current_vm_animations.MonitorOpen.IsPlaying then
+					play_anim("MonitorOpen", true)
+				end]]
+			end
+		else
+			if not current_vm_animations.InactiveIdle.IsPlaying then
+				play_anim("InactiveIdle", true)
+				stop_anim("ActiveIdle", 0)
+				stop_anim("IdleHold", 0)
+			end
+			--[[if current_vm_animations.MonitorOpen.IsPlaying then
+				stop_anim("MonitorOpen", 1)
+			end]]
 		end
 	end
 end :: TYPES.StatefulSystem

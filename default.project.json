@@ -123,6 +123,9 @@
           },
           "PlayerModels": {
             "$path": "assets/player-models"
+          },
+          "UI": {
+            "$path": "assets/ui"
           } 
         }
       }

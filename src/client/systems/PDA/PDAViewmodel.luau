@@ -14,6 +14,7 @@ local TYPES = require("@shared/types")
 local ASSETS = SHARED:WaitForChild("Assets")
 local PLAYER_ASSETS = ASSETS.Player
 local PDA_VIEWMODEL = PLAYER_ASSETS.PDAViewmodel.PDAViewmodel
+local PLAYER_MODELS = ASSETS.PlayerModels
 
 local PLAYER = Players.LocalPlayer
 
@@ -21,7 +22,7 @@ local PLAYER = Players.LocalPlayer
 local current_viewmodel: Model?
 local current_item_type: string
 
-local sway_multipler: number = 0.8
+local sway_multipler: number = 2
 local last_cf: CFrame = CAMERA.CFrame
 local sway: CFrame = CFrame.new()
 local vm_lerp: number = 0
@@ -51,6 +52,14 @@ local function create_pda_viewmodel(vm: Model, world: ECR.Registry)
 
 	current_viewmodel = viewmodel :: Model
 
+	--set the player's skin tone and arm texture. Grab from cosmetics later, set to default for now
+	local arms = viewmodel:FindFirstChild("arm") :: MeshPart
+	arms.Color = Color3.fromRGB(245, 205, 48)
+	local existing_texture = arms:FindFirstChild("texture")
+	if existing_texture then
+		existing_texture:Destroy()
+	end
+
 	local player_id = PLAYER:GetAttribute("id")
 	local character = world:try_get(player_id, CTS.PlayerCharacter) :: number
 	if not character then
@@ -59,6 +68,11 @@ local function create_pda_viewmodel(vm: Model, world: ECR.Registry)
 		until world:try_get(player_id, CTS.PlayerCharacter) ~= nil
 		character = world:try_get(player_id, CTS.PlayerCharacter) :: number
 	end
+
+	local model_type = world:try_get(character, CTS.ModelType)
+	local player_model_folder = PLAYER_MODELS:FindFirstChild(model_type)
+	local arm_texture = player_model_folder.Arms.texture:Clone()
+	arm_texture.Parent = arms
 
 	world:set(camera_entity, CTS.PDAViewmodel, viewmodel)
 end
@@ -134,8 +148,12 @@ return function(world: ECR.Registry)
 		local pitch = math.asin(CAMERA.CFrame.lookVector.y)
 		--local final_pitch = (pitch > 60) and 60 or pitch
 		--print(final_pitch)
-
-		root_part.CFrame = (CAMERA.CFrame * CFrame.Angles(math.rad(-pitch * 55), 0, 0) * sway) * sine
+		local player_id = PLAYER:GetAttribute("id")
+		if world:has(player_id, CTS.PDAFocused) then
+			root_part.CFrame = CAMERA.CFrame
+		else
+			root_part.CFrame = (CAMERA.CFrame * CFrame.Angles(math.rad(-pitch * 56), 0, 0) * sway) * sine
+		end
 		last_cf = CAMERA.CFrame
 	end
 end :: TYPES.StatefulSystem

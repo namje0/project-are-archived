@@ -162,17 +162,6 @@ return function(world: ECR.Registry)
 						local rotation = cframe - cframe.Position
 
 						CAMERA.CFrame = (CFrame.new(Vector3.new(center.X, center.Y + current_y, center.Z)) * rotation)
-
-						local pitch = math.asin(CAMERA.CFrame.lookVector.y)
-						if pitch < -1.1 then
-							if not world:has(player_entity_id, CTS.Holstered) then
-								world:add(player_entity_id, CTS.Holstered)
-							end
-						else
-							if world:has(player_entity_id, CTS.Holstered) then
-								world:remove(player_entity_id, CTS.Holstered)
-							end
-						end
 					else
 						warn("no viewmodel: this should only happen at the start")
 						local root_part = camera_target.PrimaryPart :: BasePart

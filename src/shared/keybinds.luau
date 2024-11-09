@@ -9,6 +9,7 @@ local keybinds = {
 	[Enum.KeyCode.R] = "reload",
 	[Enum.KeyCode.G] = "drop_item",
 	[Enum.KeyCode.LeftAlt] = "toggle_hud",
+	[Enum.KeyCode.Q] = "swap_channel",
 
 	[Enum.KeyCode.F4] = "debug_mode",
 

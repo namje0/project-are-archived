@@ -9,19 +9,26 @@ local MAPS = ASSETS.maps
 local PLAYER = ASSETS.player
 local PLAYER_MODELS = ASSETS.player_models
 local ITEMS = ASSETS.items
+local HUD = ASSETS.hud_assets
 local ENEMIES = ASSETS.enemies
 
 --import player assets
 --pda vm
 remodel.writeModelFile("assets/player/PDAViewmodel/PDAViewmodel.rbxmx", PLAYER.pda_viewmodel.Viewmodel)
 --hud vm
-remodel.writeModelFile("assets/player/HUDViewmodel/HUDViewmodel.rbxmx", PLAYER.hud_viewmodel.HUDViewmodel)
+remodel.writeModelFile("assets/player/HUDViewmodel/HUDViewmodel.rbxmx", PLAYER.hud_viewmodel.Viewmodel)
 --rootpart
 remodel.writeModelFile("assets/player/RootPart/RootPart.rbxmx", PLAYER.root_part.RootPart)
 
---[[for _, asset in ipairs(PLAYER:GetChildren()) do
-	--remodel.writeModelFile("assets/player/" .. asset.Name .. ".rbxmx", asset)
-end]]
+--import hud/pda assets
+remodel.writeModelFile("assets/ui/pda/screen/Screen.rbxmx", HUD.pda.screen.Screen)
+for _, channel in ipairs(HUD.pda.channels:GetChildren()) do
+	remodel.writeModelFile("assets/ui/pda/channels/" .. channel.Name .. ".rbxmx", channel)
+end
+for _, hud_asset in ipairs(HUD.hud:GetChildren()) do
+	local asset = hud_asset.gui
+	remodel.writeModelFile("assets/ui/hud/" .. hud_asset.Name .. "/gui.rbxmx", asset)
+end
 
 --import maps
 for _, model in ipairs(MAPS:GetChildren()) do

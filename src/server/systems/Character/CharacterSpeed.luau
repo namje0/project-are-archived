@@ -10,8 +10,8 @@ local TYPES = require("@shared/types")
 local BASE_MOVE_SPEED = 13
 
 local speed_modifiers: { number } = {
-	Sprinting = 1.7,
-	Crouching = 0.5,
+	Sprinting = 1.8,
+	Crouching = 0.6,
 }
 
 return function(world: ECR.Registry)

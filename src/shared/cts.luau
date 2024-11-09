@@ -9,11 +9,13 @@ return ecr.name({
 	PlayerCharacter = ecr.component() :: number,
 	PlayerInput = ecr.component() :: string,
 	PlayerLastAction = ecr.component() :: string,
+
 	--player inventory
 	CurrentItem = ecr.component() :: number,
 	MaxInventory = ecr.component() :: number,
 	Inventory = ecr.component() :: TYPES.Inventory,
 	InventorySlots = ecr.component() :: TYPES.InventorySlots,
+
 	--player PDA
 	PDAFocused = ecr.tag(),
 	PDAOpen = ecr.tag(),
