@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 
 -- constants
 local CAMERA = workspace.CurrentCamera
+local CHARACTER_MODULE = require("@client/modules/Character")
 local CTS = require("@shared/cts")
 local ECR = require("@packages/ecr")
 local TYPES = require("@shared/types")
@@ -14,12 +15,18 @@ local PLAYER = Players.LocalPlayer
 local MIN_Y, MAX_Y = -1.2, 1.2
 local LOOK_SENSITIVITY = Vector2.new(1 / 250, 1 / 250)
 
+--for sprint; change if we ever change the default walkspeed on CharacterSpeed.luau
+local BASE_MOVE_SPEED = 13
+local SPRINT_INTENSITY = 0.75
+
 --variables
 local current_fov = 70
 local current_y = 0
 local x, y = 0, 0
 local zoom = 18
 local offset: CFrame = CFrame.new()
+local sprint_cos1: number, sprint_cos2: number
+local viewbob: CFrame = CFrame.new()
 
 local camera_entity: ECR.entity
 local current_camera_viewmodel: Model?
@@ -140,17 +147,45 @@ return function(world: ECR.Registry)
 				local player_character = world:try_get(player_entity_id, CTS.PlayerCharacter)
 				if player_character then
 					local crouching = world:has(player_character, CTS.Crouching)
+					local sprinting = world:has(player_character, CTS.Sprinting)
+					local char_model = world:try_get(player_character, CTS.Model)
+
+					--sprinting bob
+					local root_part = camera_target.PrimaryPart :: BasePart
+					local velocity = Vector3.new(
+						root_part.AssemblyLinearVelocity.X,
+						root_part.AssemblyLinearVelocity.Y,
+						root_part.AssemblyLinearVelocity.Z
+					)
+					local local_velocity = root_part.CFrame:VectorToObjectSpace(velocity)
+					local speed = local_velocity.Magnitude
+
+					if char_model then
+						if sprinting and CHARACTER_MODULE.grounded(char_model) and speed > BASE_MOVE_SPEED * 0.5 then
+							sprint_cos1 = math.cos(os.clock() * 20)
+							sprint_cos2 = math.cos(os.clock() * 15)
+							print(sprint_cos1)
+							viewbob = viewbob:Lerp(
+								CFrame.Angles(
+									(sprint_cos1 * 0.25 * SPRINT_INTENSITY),
+									(sprint_cos2 * 0.15 * SPRINT_INTENSITY),
+									0
+								),
+								dt * 0.5
+							)
+						else
+							viewbob = viewbob:Lerp(CFrame.new(0, 0, 0), dt * 0.5)
+						end
+					end
+
 					if current_camera_viewmodel :: Model then
 						--TODO: figure out why the camera animation plays inverted when looking at negative axis
 
 						local vm_root_part = current_camera_viewmodel.PrimaryPart :: BasePart
-						--local vm_root_bone = vm_root_part:FindFirstChild("root") :: Bone
-						--local vm_cam_offset = vm_root_bone:FindFirstChild("camera") :: Bone
 						local vm_cam_offset = current_camera_viewmodel:FindFirstChild("camera_point") :: BasePart
 						--vm sway
 						offset = vm_root_part.CFrame:ToObjectSpace(vm_cam_offset.CFrame)
 
-						local root_part = camera_target.PrimaryPart :: BasePart
 						local center = root_part.Position
 						current_y = Lerp(current_y, crouching and -0.3 or 1.25, math.min(dt * 10, 1))
 
@@ -162,9 +197,9 @@ return function(world: ECR.Registry)
 						local rotation = cframe - cframe.Position
 
 						CAMERA.CFrame = (CFrame.new(Vector3.new(center.X, center.Y + current_y, center.Z)) * rotation)
+							* viewbob
 					else
 						warn("no viewmodel: this should only happen at the start")
-						local root_part = camera_target.PrimaryPart :: BasePart
 						local center = root_part.Position
 						current_y = Lerp(current_y, crouching and -0.3 or 1.25, math.min(dt * 10, 1))
 
